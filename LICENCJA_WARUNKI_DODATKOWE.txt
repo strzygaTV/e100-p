@@ -1,0 +1,49 @@
+NAPIERDALATOR(TM) – Eltron 100
+Copyright (C) 2026 Ron Cyanide / FEKALIA DIABŁA
+https://www.facebook.com/share/1BoDjJRAUF/
+
+PO POLSKU (streszczenie; wiążący jest tekst licencji w pliku LICENSE oraz warunki dodatkowe poniżej)
+  Ten program jest wolnym oprogramowaniem: możesz go używać, kopiować, zmieniać i rozpowszechniać
+  na warunkach licencji GNU General Public License w wersji 3 (plik LICENSE), z poniższymi
+  warunkami dodatkowymi, dozwolonymi przez punkt 7 tej licencji. Program jest bezpłatny.
+  Program jest udostępniany BEZ JAKIEJKOLWIEK GWARANCJI.
+
+  Warunki dodatkowe (GPLv3, punkt 7):
+  1. Autorstwo (pkt 7b). Informacja "NAPIERDALATOR(TM) – Eltron 100, autor: Ron Cyanide / FEKALIA DIABŁA"
+     wraz z adresem strony autora musi pozostać w kodzie źródłowym, w plikach opisu oraz w oknie
+     "O wtyczce / prawa" każdej kopii i każdej zmienionej wersji. Nie wolno jej usuwać ani ukrywać.
+  2. Oznaczanie zmian (pkt 7a i 7c). Zmieniona wersja musi być wyraźnie oznaczona jako zmieniona,
+     z informacją kto i kiedy ją zmienił. Nie wolno przedstawiać zmienionej wersji jako oryginału
+     ani przypisywać autorowi oryginału cudzych zmian.
+  3. Nazwa i znak (pkt 7e). Licencja nie daje żadnych praw do nazw i oznaczeń NAPIERDALATOR(TM),
+     "Ron Cyanide" i "FEKALIA DIABŁA". Zmienioną wersję trzeba rozpowszechniać pod inną nazwą;
+     wolno jedynie rzetelnie podać, że powstała na podstawie programu NAPIERDALATOR – Eltron 100.
+  4. Wizerunek autora (pkt 7d). Nazwy i nazwiska autora nie wolno używać do reklamowania
+     zmienionych wersji ani produktów na nich opartych.
+
+ENGLISH
+  This program is free software: you can redistribute it and/or modify it under the terms of the
+  GNU General Public License version 3 as published by the Free Software Foundation (see LICENSE),
+  with the additional terms below, as permitted by section 7 of that licence.
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+  Additional terms under GNU GPL version 3 section 7:
+  1. Attribution (7b). The notice "NAPIERDALATOR(TM) – Eltron 100, author: Ron Cyanide / FEKALIA DIABŁA"
+     together with the author's page address must be preserved in the source code, in the
+     documentation files and in the "About / rights" window of every copy and every modified version.
+  2. Marking of changes (7a, 7c). A modified version must be clearly marked as modified, stating who
+     changed it and when. Misrepresenting the origin of the material is prohibited.
+  3. Names and marks (7e). No rights are granted to the names and marks NAPIERDALATOR(TM),
+     "Ron Cyanide" and "FEKALIA DIABŁA". A modified version must be distributed under a different
+     name; you may only state truthfully that it is based on NAPIERDALATOR – Eltron 100.
+  4. Publicity (7d). The author's names may not be used to promote modified versions or products
+     derived from them.
+
+SKŁADNIKI OBCE / THIRD-PARTY COMPONENTS
+  - JUCE 8 (https://juce.com) – GNU AGPL v3. Copyright (c) Raw Material Software Limited.
+  - ASIO SDK – used under GNU GPL v3. ASIO is a trademark and software of
+    Steinberg Media Technologies GmbH.
+  - VST is a registered trademark of Steinberg Media Technologies GmbH.
+  - Czcionki / fonts: Righteous, Allura – SIL Open Font License 1.1 (tylko w skrypcie grafiki).
+Kod źródłowy / source code: https://github.com/strzygaTV/e100-p
