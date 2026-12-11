@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltron 100
 wzmacniacz gitarowy do death metalu z pedalboardem i automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit)
-WERSJA 1.5.0 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
+WERSJA 1.5.1 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
 
 KTO JEST KTO
   Pomysł, koncepcja, brzmienia, nazwy, testy:  Ron Cyanide / FEKALIA DIABŁA
@@ -126,6 +126,12 @@ UCZCIWIE
   - Zbudowano na bibliotece JUCE 8 (Raw Material Software). VST jest znakiem towarowym Steinberg Media Technologies GmbH.
 
 HISTORIA WERSJI
+  1.5.1 (11.12.2026) – ekran powitalny widać pełne 5 sekund; portret autora (Ron Cyanide) także w oknie „O wtyczce / prawa”
+          i w oknie zgłoszenia błędu.
+          Sprawdzanie nowej wersji: przy pierwszym uruchomieniu program pyta, czy może sprawdzać w internecie, czy jest
+          nowa wersja. Jeśli się zgodzisz, pobiera jeden mały plik z numerem wersji ze strony programu na GitHubie
+          (GitHub widzi przy tym adres IP, jak każda strona). Niczego o Tobie nie wysyła, niczego sam nie instaluje:
+          pokazuje tylko informację i przycisk „Pobierz”. Wyłączysz to pod przyciskiem „Język / wygląd”.
   1.5.0 (11.12.2026) – AUTOMAT PERKUSYJNY: programowanie rytmu w siatce, granie pliku MIDI w pętli, 7 wbudowanych zestawów
                        bębnów albo własna wtyczka perkusyjna VST3, tempo własne lub z programu muzycznego.
                        Zgłaszanie błędów z kodem błędu (tylko za Twoją zgodą). Ekran powitalny.

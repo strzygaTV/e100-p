@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Eltron100 VERSION 1.5.0)
+project(Eltron100 VERSION 1.5.1)
 set(CMAKE_CXX_STANDARD 17)
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")   # /MT: program dziala bez instalowania bibliotek VC++

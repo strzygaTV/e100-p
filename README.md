@@ -3,15 +3,17 @@
 > 🇬🇧 **ENGLISH:** free death metal guitar amp, VST3 plugin + standalone program for Windows 10/11 (64-bit). The plugin has an English version (button "Language / skin"), a modern skin, a pedalboard with 23 stompboxes (overdrive, distortion, fuzz, Swedish saw, octaver, harmonizer, flanger, phaser, tape echo, reverbs and more) a limiter and, since 1.5, a **drum machine** (step grid, plays MIDI files, built-in kits or your own VST3 drum plugin). **[DOWNLOAD the ZIP](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100.zip)**, unpack it and read `README_EN.txt`.
 
 **Wzmacniacz gitarowy do death metalu z automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit).**
-**WERSJA 1.5.0** – z automatem perkusyjnym, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
+**WERSJA 1.5.1** – z automatem perkusyjnym, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
 
 by **Ron Cyanide / FEKALIA DIABŁA**
 
 ## ⬇️ [POBIERZ: NAPIERDALATOR_Eltron100.zip](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100.zip)
 
-Suma kontrolna SHA-256 pliku ZIP: `ec31684d5aa59f2eb76194980b6e5f37c86cc84ae0bdee1ad2f664ae203f4e4d`
+Suma kontrolna SHA-256 pliku ZIP: `567779917588723097aa1a953a2a861c32718e835dd4ef416f7a1f77630c84ff`
 
 Gotowe do użycia, niczego nie trzeba kompilować.
+
+![Ron Cyanide – ekran powitalny](ekran_powitalny.png)
 
 ![NAPIERDALATOR – Eltron 100](zrzut_okna.png)
 
@@ -78,10 +80,15 @@ Tam też zgłaszaj pomysły.
 
 ## Zgłaszanie błędów
 
-Program niczego nie wysyła sam i nie łączy się z internetem. Jeśli się wysypie, przy następnym uruchomieniu pokaże okno z kodem błędu (np. `E100-1A2B3C4D`) i krótkim raportem technicznym: wersja programu, system, rodzaj błędu, ostatnie wiersze dziennika. W raporcie nie ma Twoich plików, nagrań ani nazwy użytkownika. Możesz wtedy kliknąć „Otwórz zgłoszenie” (otworzy się [formularz na GitHubie](https://github.com/strzygaTV/e100-p/issues), zgłoszenie jest publiczne i wysyłasz je sam) albo „Kopiuj” i wkleić raport autorowi. Możesz też nic nie robić.
+Program niczego nie wysyła sam. Jeśli się wysypie, przy następnym uruchomieniu pokaże okno z kodem błędu (np. `E100-1A2B3C4D`) i krótkim raportem technicznym: wersja programu, system, rodzaj błędu, ostatnie wiersze dziennika. W raporcie nie ma Twoich plików, nagrań ani nazwy użytkownika. Możesz wtedy kliknąć „Otwórz zgłoszenie” (otworzy się [formularz na GitHubie](https://github.com/strzygaTV/e100-p/issues), zgłoszenie jest publiczne i wysyłasz je sam) albo „Kopiuj” i wkleić raport autorowi. Możesz też nic nie robić.
+
+## Nowe wersje i internet
+
+Przy pierwszym uruchomieniu program pyta, czy może sprawdzać, czy jest nowa wersja. Jeśli się zgodzisz, przy starcie pobiera z tej strony jeden mały plik z numerem wersji (`wersja.txt`). GitHub widzi przy tym adres IP komputera, jak każda strona w internecie. Program niczego o Tobie nie wysyła i niczego sam nie instaluje: pokazuje informację i przycisk „Pobierz”. Wyłączysz to pod przyciskiem „Język / wygląd”. Bez zgody program w ogóle nie łączy się z internetem.
 
 ## Historia wersji
 
+- **1.5.1** (11.12.2026) – ekran powitalny widać pełne 5 sekund, portret autora także w oknie „O wtyczce / prawa” i w zgłoszeniu błędu, sprawdzanie nowej wersji przez internet (tylko za zgodą).
 - **1.5.0** (11.12.2026) – **automat perkusyjny** (siatka, pliki MIDI, wbudowane bębny albo własna wtyczka VST3), zgłaszanie błędów z kodem, ekran powitalny. Wzmacniacz i brzmienia bez zmian.
 - **1.0.0** (11.12.2026) – **wersja stabilna po audycie bezpieczeństwa.** Naprawiony błąd pamięci przy wczytywaniu uszkodzonego projektu, plik IR z cudzego projektu nie może wskazywać adresu w sieci, za długi plik IR jest przycinany, zepsute liczby w projekcie zamieniają się na domyślne. Zabezpieczenia Windows (CFG, ASLR, DEP). Brzmienia bez zmian.
 - **0.9.16 BETA** (10.12.2026) – porządki w nazwach i opisach: wzmacniacz jest w pełni samodzielnym programem i wtyczką.

@@ -111,6 +111,7 @@ int main (int argc, char** argv)
 {
     std::printf ("rozmiary: procesor %d kB, silnik %d kB\n", (int) (sizeof (EltronProcessor) / 1024), (int) (sizeof (elt::Engine) / 1024));
     ScopedJuceInitialiser_GUI gui;
+    eltupd::startupDone() = true;                                                // testy nigdy nie lacza sie z internetem i nie pokazuja pytania o zgode
     eltsplash::Splash::shownOnce() = true;                                       // w testach ekran powitalny nie zaslania zrzutow okna (osobny test nizej)
     if (argc > 1 && String (argv[1]) == "--perf") return perfMain();
     const double sr = 48000.0; const auto in = guitar (sr, 6.0);
@@ -890,6 +891,15 @@ int main (int argc, char** argv)
         }
         {   // ekran powitalny
             eltsplash::Splash::shownOnce() = false; EltronProcessor q; std::unique_ptr<AudioProcessorEditor> ed (q.createEditor()); ed->setVisible (true); auto im = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            { eltsplash::AboutPanel ap ("tekst", "RON CYANIDE"); auto ai = ap.createComponentSnapshot (ap.getLocalBounds(), true, 1.0f); int lit = 0; for (int y = 40; y < 380; y += 4) for (int x = 20; x < 270; x += 4) if (ai.getPixelAt (x, y).getBrightness() > 0.5f) ++lit;
+              check (lit > 300, "Okno O wtyczce pokazuje portret autora (jasnych punktow " + String (lit) + ")");
+              if (argc > 9) { File f = File::getCurrentWorkingDirectory().getChildFile ("about.png"); f.deleteFile(); FileOutputStream o (f); PNGImageFormat().writeImageToStream (ai, o); } }
+            check (eltupd::isNewer ("1.5.2", "1.5.1") && eltupd::isNewer ("2.0.0", "1.99.99") && ! eltupd::isNewer ("1.5.1", "1.5.1") && ! eltupd::isNewer ("1.5.0", "1.5.1"), "Nowa wersja: porownanie numerow");
+            { bool bad = false; for (auto* t : { "", "abc", "1.5", "1.5.1.2", "9999.1.1", "1.5.1<script>", "-1.5.1", "1..1", "1.5.1 ; rm", "https://zle.example/1.5.9" }) bad = bad || eltupd::isNewer (t, "1.5.1") || eltupd::parseVersion (t) >= 0;
+              check (! bad, "Nowa wersja: smieci zamiast numeru sa odrzucane"); }
+            { const File cf = eltupd::consentFile(); cf.deleteFile(); const int c0 = eltupd::consent(); eltupd::setConsent (true); const int c1 = eltupd::consent(); eltupd::setConsent (false); const int c2 = eltupd::consent(); cf.replaceWithText ("1; cos"); const int c3 = eltupd::consent(); cf.deleteFile();
+              check (c0 == -1 && c1 == 1 && c2 == 0 && c3 == -1, "Nowa wersja: bez zgody brak polaczenia (zgoda zapisywana: nie pytano/tak/nie)"); }
+            check (eltsplash::Splash::holdMs >= 3000, "Ekran powitalny trzyma sie co najmniej 3 sekundy (" + String (eltsplash::Splash::holdMs / 1000) + " s)");
             const Colour c1 = im.getPixelAt (400, 400), c2 = im.getPixelAt (20, 20); check (eltsplash::Splash::shownOnce() && c2.getBrightness() < 0.2f && im.isValid(), "Ekran powitalny pokazuje sie raz po uruchomieniu");
             if (argc > 9) { File o9 (argv[9]); o9.deleteFile(); PNGImageFormat pg; std::unique_ptr<OutputStream> s9 (o9.createOutputStream().release()); if (s9 != nullptr) pg.writeImageToStream (im, *s9); }
             ed.reset(); std::unique_ptr<AudioProcessorEditor> ed2 (q.createEditor()); ed2->setVisible (true); auto im2 = ed2->createComponentSnapshot (ed2->getLocalBounds(), true, 1.0f); check (im2.getPixelAt (20, 20) != c2 || im2.getPixelAt (400, 400) != c1, "Przy kolejnym otwarciu okna ekranu powitalnego juz nie ma");

@@ -1,4 +1,4 @@
-NAPIERDALATOR - Eltron 100   (wersja 1.5.0)
+NAPIERDALATOR - Eltron 100   (wersja 1.5.1)
 by Ron Cyanide / FEKALIA DIABŁA - bezplatny, otwarty kod: GNU GPL v3 + warunki dodatkowe (LICENSE, LICENCJA_WARUNKI_DODATKOWE.txt)
 
 Samodzielny wzmacniacz gitarowy jako:

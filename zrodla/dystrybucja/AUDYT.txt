@@ -6,7 +6,10 @@ CO TO JEST
   Audyt wykonała sztuczna inteligencja (Claude) na polecenie autora. To nie jest certyfikat zewnętrznej firmy.
 
 CO PROGRAM ROBI NA TWOIM KOMPUTERZE
-  - Nie łączy się sam z internetem, nie wysyła żadnych danych, nie ma licznika ani telemetrii.
+  - Nie wysyła żadnych danych, nie ma licznika ani telemetrii. Z internetem łączy się tylko w jednym celu
+    i tylko za zgodą (pytanie przy pierwszym uruchomieniu, od 1.5.1): pobiera ze strony programu na GitHubie
+    jeden mały plik z numerem najnowszej wersji. Przyjmuje z niego wyłącznie numer w postaci 1.2.3. Sam niczego
+    nie pobiera ani nie instaluje. Bez zgody nie łączy się wcale.
     Wyjątki, zawsze po Twoim kliknięciu: link "Zaobserwuj na Facebooku" i "Otwórz zgłoszenie" (błąd) otwierają stronę
     w Twojej przeglądarce.
   - Zapisuje pliki tylko w folderze  %AppData%\NAPIERDALATOR Eltron 100  (własne brzmienia, język i wygląd,
@@ -58,7 +61,7 @@ CZEGO NIE DAŁO SIĘ SPRAWDZIĆ
   - Pliki nie mają podpisu cyfrowego (kosztuje kilkaset złotych rocznie), więc Windows SmartScreen może
     przy pierwszym uruchomieniu pokazać ostrzeżenie "Nieznany wydawca". To normalne dla darmowych programów.
     Pobieraj tylko ze strony autora i porównaj sumę kontrolną SHA-256 podaną na stronie pobierania.
-  - Biblioteka JUCE 8.0.12, na której zbudowano program, zawiera obsługę sieci i klawiatury, której program
+  - Biblioteka JUCE 8.0.12, na której zbudowano program, zawiera obsługę sieci (używaną tylko do sprawdzenia numeru nowej wersji, za zgodą) i klawiatury, której program
     nie używa do niczego poza własnym oknem. Znane luki JUCE (z 2021 r., rozpakowywanie ZIP) dotyczą wersji
     starszych niż 6.1.5 i funkcji, której ten program nie używa.
   - Żaden test nie daje stu procent pewności. Błędy zgłaszaj autorowi.
