@@ -25,7 +25,53 @@ inline void add (const String& line)
 inline void arm (const String& why) { if (! enabled()) return; marker().replaceWithText (why); }
 inline File noAsioFile() { return dir().getChildFile ("bez_asio.znacznik"); }      // po awarii przy otwieraniu karty automat omija ASIO (recznie nadal mozna je wybrac)
 inline void disarm() { if (enabled()) marker().deleteFile(); }
-inline void crashHandler (void*) { add ("AWARIA PROGRAMU. Slad:"); add (SystemStats::getStackBacktrace()); }
+inline File crashFile() { return dir().getChildFile ("awaria.znacznik"); }
+inline const char*& versionText() { static const char* v = ""; return v; }
+// Slad bledu bez danych o komputerze: ze sciezek zostaja same nazwy plikow (w sciezce bywa nazwa uzytkownika Windows).
+inline String stripPaths (const String& in)
+{
+    String out; out.preallocateBytes ((size_t) in.getNumBytesAsUTF8() + 8); String tok;
+    auto flush = [&] { if (tok.containsChar ('\\') || tok.containsChar ('/')) tok = tok.fromLastOccurrenceOf ("\\", false, false).fromLastOccurrenceOf ("/", false, false); out << tok; tok.clear(); };
+    for (auto t = in.getCharPointer(); ! t.isEmpty(); ++t) { const juce_wchar c = *t; if (c == ' ' || c == '\n' || c == '\r' || c == '\t' || c == '(' || c == ')' || c == '"') { flush(); out << String::charToString (c); } else tok << String::charToString (c); }
+    flush(); return out;
+}
+#if JUCE_WINDOWS
+ struct MiniExRecord { unsigned long code, flags; void* next; void* address; };
+ struct MiniExPointers { MiniExRecord* rec; void* ctx; };
+ extern "C" __declspec (dllimport) void* __stdcall GetModuleHandleW (const wchar_t*);
+#endif
+inline void crashHandler (void* info)
+{
+    String head = String ("wersja ") + versionText();
+   #if JUCE_WINDOWS
+    if (auto* ep = static_cast<MiniExPointers*> (info)) if (ep->rec != nullptr)
+    {
+        const auto base = (pointer_sized_uint) GetModuleHandleW (nullptr), at = (pointer_sized_uint) ep->rec->address;
+        head << " | wyjatek 0x" << String::toHexString ((int64) ep->rec->code) << " | miejsce " << (at >= base && at - base < 0x8000000u ? "+0x" + String::toHexString ((int64) (at - base)) : String ("poza programem"));
+    }
+   #else
+    ignoreUnused (info);
+   #endif
+    const String trace = stripPaths (SystemStats::getStackBacktrace()).substring (0, 2500);
+    add ("AWARIA PROGRAMU. " + head); add (trace);
+    crashFile().replaceWithText (head + "\n" + (marker().existsAsFile() ? "w trakcie: " + marker().loadFileAsString().substring (0, 120) + "\n" : String()) + trace);
+}
+// Zgloszenie bledu: krotki kod (ten sam blad = ten sam kod) + tekst do wyslania autorowi. Nic nie jest wysylane samo.
+struct Report { String code, text; };
+inline Report makeReport (const String& what, const String& details)
+{
+    Report r; const String firstLines = details.upToFirstOccurrenceOf ("\n", false, false) + details.fromFirstOccurrenceOf ("\n", false, false).substring (0, 300);
+    r.code = "E100-" + String::toHexString ((int) ((what + firstLines).hashCode() & 0x7fffffff)).paddedLeft ('0', 8).toUpperCase();
+    r.text << "Kod: " << r.code << "\nProgram: NAPIERDALATOR Eltron 100 " << versionText() << "\nSystem: " << SystemStats::getOperatingSystemName() << (SystemStats::isOperatingSystem64Bit() ? " 64-bit" : "")
+           << "\nCo sie stalo: " << what << "\n\n" << stripPaths (details).substring (0, 2600);
+    return r;
+}
+inline String issueUrl (const Report& r)
+{
+    const String body = "(Mozesz dopisac, co robiles, gdy program sie zamknal.)\n\n```\n" + r.text.substring (0, 1700) + "\n```";
+    return "https://github.com/strzygaTV/e100-p/issues/new?title=" + URL::addEscapeChars ("Blad " + r.code, true) + "&body=" + URL::addEscapeChars (body, true);
+}
+inline String logTail (int maxChars = 1800) { const String all = file().loadFileAsString(); return all.substring (jmax (0, all.length() - maxChars)); }
 }
 
 namespace eltaudio

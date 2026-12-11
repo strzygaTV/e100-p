@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltron 100
 guitar and bass amp for death metal: VST3 plugin + standalone program (Windows 10/11, 64-bit)
-VERSION 1.0.0 – stable version (after a security audit, see AUDYT.txt). Free, open source (GNU GPL 3).
+VERSION 1.5.0 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
 
 WHO IS WHO
   Idea, concept, tones, names, testing:  Ron Cyanide / FEKALIA DIABŁA (Poland)
@@ -16,6 +16,21 @@ LANGUAGE AND SKIN
   On a non-Polish Windows the plugin starts in English. To change it, click "Language / skin" in the top right corner:
   Polski / English, and the skin: "Eltron 100" (looks like the real amp) or "modern" (flat, dark).
   The skin changes at once. The language changes after you reopen the plugin window (standalone: after a restart).
+
+NEW IN 1.5.0: DRUM MACHINE ("Drums" button)
+  - "Drum machine on" + START: plays a looped beat along with your guitar. In the plugin you can enable
+    "Tempo from the host program": the drums then start, stop and keep tempo with the host.
+  - BEAT "Grid": program it yourself. Click a cell = hit, further clicks = accent, soft, off. 1, 2 or 4 bars.
+    "Starter beats" give you a starting point (rock, thrash, d-beat, double kick, blast beat, doom).
+  - BEAT "MIDI file": "Load MIDI…" and the file plays in a loop (General MIDI drum notes). "MIDI → grid" copies
+    the start of the file into the grid. "Save as MIDI…" saves your beat.
+  - SOUND "Built-in drums": 7 kits. SOUND "Your own VST3 plugin": point to your VST3 drum plugin
+    (e.g. MT Power Drum Kit, Steven Slate Drums) and the machine plays its sound.
+    A plugin saved in someone else's project is never loaded until you choose it yourself on your computer.
+  - BUG REPORTS (standalone): after a crash the program shows an ERROR CODE on the next start and asks whether you
+    want to report it. Nothing is ever sent automatically. "Open the report" opens the program's GitHub page with
+    the text filled in (public, needs a GitHub account); "Copy" copies it. The report holds only the error code,
+    program version, Windows version and a technical trace - no folder names, recordings or personal data.
 
 NEW IN 1.0.0: STABLE VERSION AFTER A SECURITY AUDIT
   - Fixed a memory bug when loading a damaged project. An IR file path coming from someone else's project can no

@@ -111,6 +111,7 @@ int main (int argc, char** argv)
 {
     std::printf ("rozmiary: procesor %d kB, silnik %d kB\n", (int) (sizeof (EltronProcessor) / 1024), (int) (sizeof (elt::Engine) / 1024));
     ScopedJuceInitialiser_GUI gui;
+    eltsplash::Splash::shownOnce() = true;                                       // w testach ekran powitalny nie zaslania zrzutow okna (osobny test nizej)
     if (argc > 1 && String (argv[1]) == "--perf") return perfMain();
     const double sr = 48000.0; const auto in = guitar (sr, 6.0);
     std::printf ("== 1. IR kolumny = zadana charakterystyka (filtry kolumny i mikrofonu) ==\n");
@@ -787,6 +788,119 @@ int main (int argc, char** argv)
             check (fine && pk <= 1.51f && q.engine.recoveries == 0, "Praca ciagla 3 minuty ze wszystkimi 23 kostkami: stabilnie, szczyt " + String (pk, 2) + ", napraw awaryjnych " + String (q.engine.recoveries));
         }
     }
+    {
+        std::printf ("\n== 21. Automat perkusyjny: siatka, plik MIDI, tempo, zapis, wlasna wtyczka VST3, zgloszenie bledu ==\n");
+        auto tmp = File::getSpecialLocation (File::tempDirectory).getChildFile ("eltron_perkusja"); tmp.deleteRecursively(); tmp.createDirectory();
+        // gra sam automat (wejscie gitary = cisza); zwraca nagranie stereo
+        auto play = [] (EltronProcessor& q, double s2, int bsz, double secs, bool hostSync = false, double hostBpm = 120.0) -> AudioBuffer<float>
+        {
+            struct PH : AudioPlayHead { double ppq = 0, bpm = 120; Optional<PositionInfo> getPosition() const override { PositionInfo i; i.setIsPlaying (true); i.setPpqPosition (ppq); i.setBpm (bpm); return i; } } ph; ph.bpm = hostBpm;
+            if (hostSync) q.setPlayHead (&ph);
+            q.prepareToPlay (s2, bsz); q.refreshCab(); const int total = (int) (secs * s2); AudioBuffer<float> out (2, total); out.clear(); MidiBuffer mb;
+            for (int o = 0; o < total; o += bsz) { const int n = jmin (bsz, total - o); AudioBuffer<float> b (2, n); b.clear(); q.processBlock (b, mb); out.copyFrom (0, o, b, 0, 0, n); out.copyFrom (1, o, b, 1, 0, n); ph.ppq += n * hostBpm / 60.0 / s2; }
+            if (hostSync) q.setPlayHead (nullptr); return out;
+        };
+        auto onsets = [] (const AudioBuffer<float>& b, float thr = 0.05f)                      // poczatek uderzenia = poziom skacze ponad 2x wzgledem poprzednich 5 ms
+        { std::vector<int> o; float env = 0.0f; int last = -100000; for (int i = 0; i < b.getNumSamples(); ++i) { const float v = std::abs (b.getSample (0, i)); if (v > thr && v > 2.0f * env && i - last > 3000) { o.push_back (i); last = i; } env = jmax (v, env * 0.9990f); } return o; };
+        auto onlyKick = [] (eltdrums::Machine& m, std::initializer_list<int> steps) { m.clearGrid(); for (int st : steps) m.setStep (nd::dKick, st, 3); };
+        {
+            EltronProcessor q; q.drums.buildNow(); const auto silent = play (q, 48000.0, 256, 1.0);
+            check (silent.getMagnitude (0, 48000) < 1.0e-3f, "Automat wylaczony: cisza, wzmacniacz gra jak dotad");
+            q.drums.on = true; q.drums.sync = false; q.drums.playing = true; q.drums.bpm = 120.0f; q.drums.humanize = 0.0f; onlyKick (q.drums, { 0, 8 });
+            const auto o = play (q, 48000.0, 256, 2.4); const auto on = onsets (o);
+            String t; for (int v : on) t << v << " "; const bool okT = on.size() >= 3 && std::abs (on[0]) < 400 && std::abs (on[1] - 48000) < 400 && std::abs (on[2] - 96000) < 400;
+            check (okT, "Siatka: stopa na 1 i 3 przy 120 BPM pada co sekunde (probki: " + t + ")");
+            check (o.getMagnitude (0, o.getNumSamples()) > 0.1f && o.getMagnitude (0, o.getNumSamples()) <= 1.5f, "Wbudowane bebny slychac, poziom bezpieczny: szczyt " + String (o.getMagnitude (0, o.getNumSamples()), 2));
+            q.drums.playing = false; const auto st = play (q, 48000.0, 256, 3.0); check (st.getMagnitude (0, 96000, 48000) < 1.0e-3f, "STOP: po wybrzmieniu cisza");
+        }
+        {   // tempo z programu muzycznego + wyrownanie opoznienia wzmacniacza
+            EltronProcessor q; q.drums.buildNow(); q.drums.on = true; q.drums.sync = true; q.drums.humanize = 0.0f; onlyKick (q.drums, { 0, 4, 8, 12 });
+            const auto o = play (q, 48000.0, 512, 2.0, true, 150.0); const auto on = onsets (o); const int lat = q.getLatencySamples(); const int beat = (int) (48000.0 * 60.0 / 150.0);
+            String t; for (int v : on) t << v << " "; const bool okT = on.size() >= 4 && std::abs (on[0] - lat) < 400 && std::abs (on[1] - lat - beat) < 400 && std::abs (on[3] - lat - 3 * beat) < 400;
+            check (okT, "Tempo z programu muzycznego (150 BPM): uderzenia rowno z taktem, z poprawka na opoznienie " + String (lat) + " probek (probki: " + t + ")");
+        }
+        const File midiFile = tmp.getChildFile ("rytm_testowy.mid");
+        {   // plik MIDI
+            MidiMessageSequence sq; sq.addEvent (MidiMessage::tempoMetaEvent (60000000 / 140), 0.0);
+            for (int b = 0; b < 4; ++b) { sq.addEvent (MidiMessage::noteOn (10, 36, (uint8) 120), b * 480.0); sq.addEvent (MidiMessage::noteOff (10, 36), b * 480.0 + 100.0); }
+            sq.addEvent (MidiMessage::noteOn (10, 38, (uint8) 110), 480.0); sq.addEvent (MidiMessage::noteOn (10, 38, (uint8) 110), 3 * 480.0); sq.addEvent (MidiMessage::noteOn (10, 99, (uint8) 110), 100.0);
+            MidiFile mf; mf.setTicksPerQuarterNote (480); mf.addTrack (sq); { FileOutputStream os (midiFile); mf.writeTo (os); }
+            EltronProcessor q; q.drums.buildNow(); String err; const bool okL = q.drums.loadMidiFile (midiFile, err); auto sqq = q.drums.seqForUi();
+            check (okL && sqq != nullptr && sqq->ev.size() == 6 && sqq->lenTicks == 4 * eltdrums::kTicks && std::abs (sqq->fileBpm - 140.0) < 0.5 && std::abs (q.drums.bpm.load() - 140.0f) < 0.5f, "Plik MIDI wczytany: 6 uderzen (obca nuta pominieta), 1 takt, tempo 140 z pliku" + (err.isNotEmpty() ? " [" + err + "]" : String()));
+            q.drums.on = true; q.drums.sync = false; q.drums.playing = true; q.drums.humanize = 0.0f;
+            const auto o = play (q, 48000.0, 256, 2.2); const auto on = onsets (o); const int beat = (int) (48000.0 * 60.0 / 140.0);
+            String t; for (int v : on) t << v << " "; check (on.size() >= 5 && std::abs (on[1] - beat) < 400 && std::abs (on[4] - 4 * beat) < 400, "Plik MIDI gra w petli w tempie 140 BPM (probki: " + t + ")");
+            // zapis i odczyt stanu
+            q.drums.swing = 0.2f; q.drums.kit = 1; q.drums.vol = 0.5f; MemoryBlock mb; q.getStateInformation (mb); EltronProcessor q2; q2.setStateInformation (mb.getData(), (int) mb.getSize()); auto s2 = q2.drums.seqForUi();
+            bool same = s2 != nullptr && s2->ev.size() == sqq->ev.size() && s2->lenTicks == sqq->lenTicks && q2.drums.on.load() && q2.drums.mode.load() == eltdrums::modeMidi && q2.drums.kit.load() == 1 && std::abs (q2.drums.vol.load() - 0.5f) < 0.01f && std::abs (q2.drums.swing.load() - 0.2f) < 0.01f && q2.drums.midiName == "rytm_testowy.mid" && ! q2.drums.playing.load();
+            for (int p = 0; p < eltdrums::kPieces && same; ++p) for (int stp = 0; stp < eltdrums::kMaxSteps; ++stp) if (q.drums.step (p, stp) != q2.drums.step (p, stp)) same = false;
+            check (same, "Zapis w projekcie: ustawienia automatu, siatka i wczytany plik MIDI wracaja po ponownym otwarciu (automat startuje zatrzymany)");
+            // MIDI -> siatka -> MIDI
+            check (q.drums.midiToGrid() && q.drums.step (nd::dKick, 0) == 3 && q.drums.step (nd::dKick, 4) == 3 && q.drums.step (nd::dSnare, 4) == 2 && q.drums.step (nd::dSnare, 12) == 2 && q.drums.bars.load() == 1 && q.drums.mode.load() == eltdrums::modeGrid, "MIDI -> siatka: uderzenia trafiaja w dobre kroki");
+            const File outF = tmp.getChildFile ("z_siatki.mid"); const bool okS = q.drums.saveGridAsMidi (outF); FileInputStream is (outF); String e2; auto back = eltdrums::Machine::readMidi (is, e2);
+            check (okS && back != nullptr && back->ev.size() == 6 && back->lenTicks == 4 * eltdrums::kTicks, "Siatka -> plik MIDI: zapisany plik daje sie wczytac z powrotem (6 uderzen)");
+        }
+        {   // zepsute pliki MIDI i zepsute ustawienia automatu
+            MemoryBlock good; midiFile.loadFileAsData (good); Random rr (606); int badN = 0, loaded = 0; const File f = tmp.getChildFile ("zepsuty.mid");
+            for (int k = 0; k < 600; ++k)
+            {
+                MemoryBlock m (good); auto* d = (uint8*) m.getData(); const int sz = (int) m.getSize(); const int flips = 1 + rr.nextInt (10); for (int i = 0; i < flips; ++i) d[rr.nextInt (sz)] = (uint8) rr.nextInt (256);
+                f.replaceWithData (d, (size_t) (rr.nextInt (4) == 0 ? rr.nextInt (sz + 1) : sz)); eltdrums::Machine m2; String e; if (m2.loadMidiFile (f, e)) { ++loaded; auto sq = m2.seqForUi(); if (sq == nullptr || sq->lenTicks < eltdrums::kTicks) ++badN; for (auto& ev : sq->ev) if (ev.tick < 0 || ev.tick > sq->lenTicks || nd::pieceFromMidi (ev.note) < 0) ++badN; }
+            }
+            { Random r2 (1); MemoryBlock g (3000); for (size_t i = 0; i < g.getSize(); ++i) ((uint8*) g.getData())[i] = (uint8) r2.nextInt (256); f.replaceWithData (g.getData(), g.getSize()); eltdrums::Machine m2; String e; if (m2.loadMidiFile (f, e)) ++badN; if (m2.loadMidiFile (tmp.getChildFile ("nie_ma.mid"), e)) ++badN; if (m2.loadMidiFile (tmp, e)) ++badN; }
+            check (badN == 0, "Zepsute pliki MIDI: 600 prob bez awarii (wczytalo sie mimo uszkodzen: " + String (loaded) + "), bledow " + String (badN));
+            StringArray hostile { "nan|nan|nan|nan|nan|nan|nan|nan|nan|nan|nan|nan|nan", "1|1|1|1e30|-1e30|99999|9|9|9|9|9|9|9", "1|1|0|0|0|-5|0|7|0|0|7|0|0", "", "|||||||||||||||", "9999999999:9999:9999,", "960|4|0|-5:36:100,5:300:100,99999999999999999999:36:100,7:36:0,::::,", "3840|0|0|0:36:100", "1|2|3|" };
+            { String big; for (int i = 0; i < 40000; ++i) big << i * 10 << ":36:100,"; hostile.add ("3840|4|120000|" + big); Random r3 (5); for (int k = 0; k < 200; ++k) { String t; const int len = r3.nextInt (200); for (int i = 0; i < len; ++i) t << String::charToString ((juce_wchar) ("0123456789|,:.-enaif "[r3.nextInt (22)])); hostile.add (t); } }
+            int bad2 = 0; EltronProcessor p0; p0.drums.on = true; MemoryBlock mb0; p0.getStateInformation (mb0); auto base2 = AudioProcessor::getXmlFromBinary (mb0.getData(), (int) mb0.getSize());
+            for (auto& h : hostile) for (auto* attr : { "drums", "drumGrid", "drumMidi", "drumMidiName", "drumPlugin", "drumPluginState" })
+            {
+                XmlElement x (*base2); x.setAttribute (attr, h); EltronProcessor q; q.setStateXml (x); q.drums.loadSavedPlugin(); q.drums.on = true; q.drums.sync = false; q.drums.playing = true;
+                q.prepareToPlay (48000.0, 256); AudioBuffer<float> b (2, 256); MidiBuffer mb; for (int k = 0; k < 3; ++k) { b.clear(); q.processBlock (b, mb); for (int i = 0; i < 256; ++i) if (! std::isfinite (b.getSample (0, i)) || std::abs (b.getSample (0, i)) > 1.51f) ++bad2; }
+                if (auto sq = q.drums.seqForUi()) { if ((int) sq->ev.size() > eltdrums::kMaxEvents || sq->lenTicks < eltdrums::kTicks) ++bad2; }
+                if (q.drums.hasPlugin()) ++bad2;                                   // zadna z tych sciezek nie moze wczytac wtyczki
+            }
+            check (bad2 == 0, "Zepsute ustawienia automatu w projekcie: " + String (hostile.size() * 6) + " prob, bledow " + String (bad2));
+        }
+        {   // kazda czestotliwosc i bufor, wszystkie zestawy
+            int badN = 0; for (double s2 : { 44100.0, 48000.0, 96000.0, 192000.0 }) for (int bsz : { 32, 480, 2048 })
+            { EltronProcessor q; q.drums.kit = ((int) s2 / 1000 + bsz) % nd::kNumKits; q.drums.buildNow(); q.drums.on = true; q.drums.sync = false; q.drums.playing = true; q.drums.bpm = 220.0f; q.drums.applyStarter (5); const auto o = play (q, s2, bsz, 1.0);
+              const float pk = o.getMagnitude (0, o.getNumSamples()); if (! std::isfinite (pk) || pk > 1.51f || pk < 0.05f) { ++badN; std::printf ("   zle: %.0f Hz bufor %d szczyt %.3f\n", s2, bsz, pk); } }
+            check (badN == 0, "Automat przy 44,1-192 kHz i buforach 32-2048: slychac, bez przesterowania, bledow " + String (badN));
+        }
+        {   // wlasna wtyczka VST3: wczytanie, granie, zapis, zaufane sciezki
+            const String vst = SystemStats::getEnvironmentVariable ("ELTRON_VST3", {});
+            if (vst.isNotEmpty() && File (vst).exists())
+            {
+                EltronProcessor q; String err; const bool okL = q.drums.loadPlugin (vst, err); check (okL && q.drums.hasPlugin() && q.drums.pluginName.isNotEmpty(), "Wlasna wtyczka VST3 wczytana do automatu: " + q.drums.pluginName + (err.isNotEmpty() ? " [" + err + "]" : String()));
+                q.drums.source = eltdrums::srcPlugin; q.drums.on = true; q.drums.sync = false; q.drums.playing = true; const auto o = play (q, 48000.0, 256, 0.5); const float pk = o.getMagnitude (0, o.getNumSamples());
+                check (std::isfinite (pk) && pk <= 1.51f, "Granie przez wlasna wtyczke: bez awarii, dzwiek poprawny");
+                MemoryBlock mb; q.getStateInformation (mb);
+                { EltronProcessor q2; q2.setStateInformation (mb.getData(), (int) mb.getSize()); const bool r = q2.drums.loadSavedPlugin(); check (! r && ! q2.drums.hasPlugin() && q2.drums.waitingPath == vst && q2.drums.source.load() == eltdrums::srcBuiltIn, "Wtyczka z projektu, ktorej uzytkownik nie wybieral na tym komputerze: NIE wczytuje sie sama"); }
+                eltdrums::Trusted::add (vst);
+                { EltronProcessor q2; q2.setStateInformation (mb.getData(), (int) mb.getSize()); const bool r = q2.drums.loadSavedPlugin(); check (r && q2.drums.hasPlugin(), "Wtyczka wybrana wczesniej przez uzytkownika (zaufana): wraca razem z projektem"); const auto o2 = play (q2, 44100.0, 128, 0.3); check (std::isfinite (o2.getMagnitude (0, o2.getNumSamples())), "Po powrocie z projektu wtyczka gra bez awarii"); q2.drums.unloadPlugin(); check (! q2.drums.hasPlugin() && q2.drums.source.load() == eltdrums::srcBuiltIn, "Odlaczenie wtyczki: powrot do wbudowanych bebnow"); }
+                { EltronProcessor q3; String e3; check (! q3.drums.loadPlugin (midiFile.getFullPathName(), e3) && ! q3.drums.loadPlugin ("\\\\obcy\\udzial\\x.vst3", e3) && ! q3.drums.loadPlugin (tmp.getChildFile ("pusta.vst3").getFullPathName(), e3) && e3.isNotEmpty(), "Zly plik zamiast wtyczki: czytelny komunikat, bez awarii"); }
+            }
+        }
+        {   // zgloszenie bledu
+            const String det = "wersja 1.5.0 | wyjatek 0xc0000005 | miejsce +0x1a2b3c\nw trakcie: automatyczne ustawianie karty\n0: C:\\Users\\Jan Kowalski\\Desktop\\NAPIERDALATOR Eltron 100.exe + 0x1234\n1: /home/ktos/tajne/modul.so (funkcja)";
+            const auto r1 = eltlog::makeReport ("awaria programu", det), r2 = eltlog::makeReport ("awaria programu", det), r3 = eltlog::makeReport ("awaria programu", det.replace ("1a2b3c", "ffffff"));
+            check (r1.code == r2.code && r1.code != r3.code && r1.code.startsWith ("E100-") && r1.code.length() == 13, "Kod bledu: ten sam blad = ten sam kod, inny blad = inny kod (" + r1.code + ", " + r3.code + ")");
+            check (! r1.text.contains ("Kowalski") && ! r1.text.contains ("ktos") && ! r1.text.contains ("tajne") && r1.text.contains ("0x1a2b3c") && r1.text.contains ("Eltron 100.exe"), "Zgloszenie nie zawiera sciezek z nazwa uzytkownika, zawiera miejsce bledu");
+            const String url = eltlog::issueUrl (r1); check (url.startsWith ("https://github.com/strzygaTV/e100-p/issues/new?title=") && url.length() < 7000 && ! url.containsChar (' ') && ! url.containsChar ('\n'), "Adres gotowego zgloszenia na GitHubie jest poprawny (" + String (url.length()) + " znakow)");
+        }
+        {   // ekran powitalny
+            eltsplash::Splash::shownOnce() = false; EltronProcessor q; std::unique_ptr<AudioProcessorEditor> ed (q.createEditor()); ed->setVisible (true); auto im = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+            const Colour c1 = im.getPixelAt (400, 400), c2 = im.getPixelAt (20, 20); check (eltsplash::Splash::shownOnce() && c2.getBrightness() < 0.2f && im.isValid(), "Ekran powitalny pokazuje sie raz po uruchomieniu");
+            if (argc > 9) { File o9 (argv[9]); o9.deleteFile(); PNGImageFormat pg; std::unique_ptr<OutputStream> s9 (o9.createOutputStream().release()); if (s9 != nullptr) pg.writeImageToStream (im, *s9); }
+            ed.reset(); std::unique_ptr<AudioProcessorEditor> ed2 (q.createEditor()); ed2->setVisible (true); auto im2 = ed2->createComponentSnapshot (ed2->getLocalBounds(), true, 1.0f); check (im2.getPixelAt (20, 20) != c2 || im2.getPixelAt (400, 400) != c1, "Przy kolejnym otwarciu okna ekranu powitalnego juz nie ma");
+        }
+        if (argc > 8)
+        {
+            EltronProcessor q; q.drums.on = true; q.drums.bars = 2; q.drums.applyStarter (3); eltdrumui::DrumPanel pan (q.drums, false); eltskin::KnobLAF lf; pan.setLookAndFeel (&lf); auto im = pan.createComponentSnapshot (pan.getLocalBounds(), true, 1.0f);
+            File o8 (argv[8]); o8.deleteFile(); PNGImageFormat pg; std::unique_ptr<OutputStream> s8 (o8.createOutputStream().release()); check (s8 != nullptr && pg.writeImageToStream (im, *s8), "Zrzut automatu perkusyjnego zapisany"); pan.setLookAndFeel (nullptr);
+        }
+        tmp.deleteRecursively();
+    }
     if (eltlang::lang() == eltlang::langEn)
     {
         std::printf ("\n== 16. Wersja angielska: czy wszystko przetlumaczone ==\n");
@@ -795,6 +909,9 @@ int main (int argc, char** argv)
         { elteq::EqPanel a (p.engine.eq, p.engine.tapPre, p.engine.tapPost); a.setSize (800, 500); auto im = a.createComponentSnapshot (a.getLocalBounds(), true, 1.0f); (void) im; }
         { elttuner::TunerPanel a (p.engine.tapIn, p.engine.tunerMute); auto im = a.createComponentSnapshot (a.getLocalBounds(), true, 1.0f); (void) im; }
         { eltgate::GatePanel a (p.engine.gateSet, [] { return -50.0f; }, [] (float) {}); auto im = a.createComponentSnapshot (a.getLocalBounds(), true, 1.0f); (void) im; }
+        { for (int sb = 0; sb < 2; ++sb) for (int md = 0; md < 2; ++md) { p.drums.source = md; p.drums.mode = md; eltdrumui::DrumPanel a (p.drums, sb == 1); auto im = a.createComponentSnapshot (a.getLocalBounds(), true, 1.0f); (void) im; } p.drums.source = 0; p.drums.mode = 0;
+          for (int i = 0; i < eltdrums::kNumStarters; ++i) eltlang::tr (eltdrums::kStarters[i].name);
+          for (auto* e : { "Nie udało się odczytać pliku MIDI.", "Ten plik MIDI ma zapis czasu, którego automat nie obsługuje (SMPTE).", "W tym pliku MIDI nie ma nut perkusyjnych (standard General MIDI).", "To nie jest plik MIDI (.mid).", "Plik MIDI jest za duży (ponad 4 MB).", "Nie udało się otworzyć pliku.", "Nie znaleziono pliku wtyczki VST3.", "Ten plik nie jest wtyczką VST3, którą da się wczytać.", "Wtyczka nie dała się uruchomić.", "Projekt prosi o wtyczkę, której jeszcze nie wybierałeś na tym komputerze. Kliknij „Wybierz wtyczkę VST3…”.", "Najpierw wczytaj plik MIDI.", "Nie udało się zapisać pliku.", "Zgłoś błąd autorowi…", "Zgłoszenie błędu", "Poprzednim razem program zamknął się z błędem", "Kod błędu: ", "Otwórz zgłoszenie", "Kopiuj", "Nie teraz", "z programu" }) eltlang::tr (e); }
         { for (int pd = 0; pd < eltfx::pdCount; ++pd) p.engine.pedals.setOn (pd, true); eltpedal::PedalPanel a (p.engine.pedals); auto im = a.createComponentSnapshot (a.getLocalBounds(), true, 1.0f); (void) im; }
         StringArray real; for (auto& m : eltlang::misses()) if (m.containsNonWhitespaceChars() && m.retainCharacters (String::fromUTF8 ("abcdefghijklmnopqrstuvwxyząęółśżźćńABCDEFGHIJKLMNOPQRSTUVWXYZ")).length() > 1 && ! m.startsWith ("NAPIERDALATOR")) real.add (m);
         for (auto& m : real) std::printf ("   BRAK TLUMACZENIA: %s\n", m.toRawUTF8());

@@ -15,13 +15,16 @@
 #include "EltronGate.h"
 #include "EltronPedals.h"
 #include "EltronAudioFix.h"
+#include "EltronDrums.h"
+#include "EltronDrumUI.h"
+#include "EltronSplash.h"
 #if JucePlugin_Build_Standalone
  #include <juce_audio_utils/juce_audio_utils.h>
  #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 #endif
 using namespace juce;
 #ifndef ELTRON_VERSION
- #define ELTRON_VERSION "1.0.0"
+ #define ELTRON_VERSION "1.5.0"
 #endif
 
 static StringArray namesOf (const char* const* arr, int n) { StringArray s; for (int i = 0; i < n; ++i) s.add (eltlang::tr (arr[i])); return s; }
@@ -63,7 +66,7 @@ struct UserPresets
 class EltronProcessor : public AudioProcessor, private Timer
 {
 public:
-    AudioProcessorValueTreeState apvts; elt::Engine engine; eltbass::Chain bass; String irPath; int currentProgram = elt::kNumClassicPresets;
+    AudioProcessorValueTreeState apvts; elt::Engine engine; eltdrums::Machine drums; eltbass::Chain bass; String irPath; int currentProgram = elt::kNumClassicPresets;
 
     EltronProcessor()
         : AudioProcessor (BusesProperties().withInput ("In", AudioChannelSet::stereo(), true).withOutput ("Out", AudioChannelSet::stereo(), true)),
@@ -77,7 +80,7 @@ public:
         bassMode = apvts.getRawParameterValue ("bassMode"); bHead = apvts.getRawParameterValue ("bHead"); bCab = apvts.getRawParameterValue ("bCab");
         if (wrapperType == wrapperType_Standalone)                                // osobny program: dziennik + tryb bezpieczny po awarii przy otwieraniu karty
         {
-            eltlog::enabled() = true; SystemStats::setApplicationCrashHandler (eltlog::crashHandler);
+            eltlog::enabled() = true; eltlog::versionText() = ELTRON_VERSION; SystemStats::setApplicationCrashHandler (eltlog::crashHandler);
             eltlog::add (String ("==== START " ELTRON_VERSION) +
                #if JUCE_ASIO
                 " [ASIO]"
@@ -144,7 +147,7 @@ public:
     }
 
     const String getName() const override { return "NAPIERDALATOR"; }
-    double getTailLengthSeconds() const override { return 0.1; }
+    double getTailLengthSeconds() const override { return 2.0; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool hasEditor() const override { return true; }
@@ -171,7 +174,7 @@ public:
         try
         {
             engine.prepare (sr, maxBlock); setLatencySamples (engine.latency());
-            engine.setCab (cabSettings()); bass.prepare (sr, engine.latency()); monoR.setSize (1, jmax (16, maxBlock)); wasBass = false; prepared = true;
+            engine.setCab (cabSettings()); bass.prepare (sr, engine.latency()); drums.prepare (sr, maxBlock); drums.latencyCompensation (engine.latency()); monoR.setSize (1, jmax (16, maxBlock)); wasBass = false; prepared = true;
         }
         catch (...) { prepared = false; }                                         // np. brak pamieci: cisza zamiast awarii
     }
@@ -209,6 +212,15 @@ public:
             bass.process (l, r2, n); engine.postStage (l, r, n);
         }
         else { if (wasBass) { wasBass = false; engine.clearState(); engine.startFade(); } engine.process (l, r, n); }
+        if (drums.on.load (std::memory_order_relaxed))                           // automat perkusyjny: dokladany za wzmacniaczem (bebny nie ida przez piec)
+        {
+            eltdrums::Machine::HostPos hp;
+            if (wrapperType != wrapperType_Standalone) if (auto* ph = getPlayHead()) if (const auto pi = ph->getPosition())
+            { hp.valid = true; hp.playing = pi->getIsPlaying(); if (const auto q = pi->getPpqPosition()) hp.ppq = *q; else hp.valid = false; if (const auto t = pi->getBpm()) hp.bpm = *t; }
+            drums.process (l, r, n, hp);
+            for (int i = 0; i < n; ++i) { l[i] = jlimit (-1.5f, 1.5f, l[i]); if (r != nullptr) r[i] = jlimit (-1.5f, 1.5f, r[i]); }
+        }
+        else { eltdrums::Machine::HostPos hp; drums.process (l, r, 0, hp); }
         { const float pk = b.getMagnitude (0, 0, n); if (pk > outPeak.load (std::memory_order_relaxed)) outPeak.store (pk, std::memory_order_relaxed); }
         for (int c = 2; c < outCh; ++c) b.clear (c, 0, n);
     }
@@ -248,7 +260,7 @@ public:
     void getStateInformation (MemoryBlock& d) override
     {
         auto st = apvts.copyState(); std::unique_ptr<XmlElement> x (st.createXml());
-        x->setAttribute ("ir", irPath); x->setAttribute ("program", currentProgram); x->setAttribute ("eq", engine.eq.toString()); x->setAttribute ("gate", engine.gateSet.toString()); x->setAttribute ("pedals", engine.pedals.toString()); copyXmlToBinary (*x, d);
+        x->setAttribute ("ir", irPath); x->setAttribute ("program", currentProgram); x->setAttribute ("eq", engine.eq.toString()); x->setAttribute ("gate", engine.gateSet.toString()); x->setAttribute ("pedals", engine.pedals.toString()); drums.save (*x); copyXmlToBinary (*x, d);
     }
     void setStateInformation (const void* data, int size) override
     {
@@ -261,7 +273,7 @@ public:
     {
         if (! x.hasTagName (apvts.state.getType())) return;
         apvts.replaceState (ValueTree::fromXml (x)); currentProgram = jlimit (0, jmax (0, getNumPrograms() - 1), x.getIntAttribute ("program", 0));
-        irPath = x.getStringAttribute ("ir"); if (! CharPointer_UTF8::isValidString (irPath.toRawUTF8(), (int) std::strlen (irPath.toRawUTF8()))) irPath.clear(); engine.eq.fromString (x.getStringAttribute ("eq")); engine.gateSet.fromString (x.getStringAttribute ("gate")); engine.pedals.fromString (x.getStringAttribute ("pedals"));
+        irPath = x.getStringAttribute ("ir"); if (! CharPointer_UTF8::isValidString (irPath.toRawUTF8(), (int) std::strlen (irPath.toRawUTF8()))) irPath.clear(); engine.eq.fromString (x.getStringAttribute ("eq")); engine.gateSet.fromString (x.getStringAttribute ("gate")); engine.pedals.fromString (x.getStringAttribute ("pedals")); drums.load (x);
         if (! elt::Engine::irPathAllowed (irPath)) irPath.clear();                                // obca sciezka z projektu: tylko lokalny plik dzwiekowy, nigdy adres sieciowy
         else if (! engine.loadUserIR (File (irPath))) { /* pliku nie ma na tym komputerze - zostaje sama nazwa, kolumna gra bez IR */ }
         for (auto* ap : getParameters()) if (! std::isfinite (ap->getValue())) ap->setValueNotifyingHost (ap->getDefaultValue());      // zepsuta liczba w projekcie = wartosc domyslna
@@ -271,7 +283,7 @@ public:
     }
     std::unique_ptr<XmlElement> stateXml() { std::unique_ptr<XmlElement> x (apvts.copyState().createXml()); x->setAttribute ("ir", irPath); x->setAttribute ("eq", engine.eq.toString()); x->setAttribute ("gate", engine.gateSet.toString()); x->setAttribute ("pedals", engine.pedals.toString()); return x; }
 private:
-    void timerCallback() override { refreshCab(); if (armTicks > 0 && --armTicks == 0) eltlog::disarm(); }
+    void timerCallback() override { refreshCab(); if (drums.savedPluginPending) drums.loadSavedPlugin(); if (armTicks > 0 && --armTicks == 0) eltlog::disarm(); }
 public:
     bool safeStart = false; int armTicks = 0;                                  // tryb bezpieczny po awarii; znacznik "ryzykowna operacja" znika po 10 s spokojnej pracy
     void armRisk (const String& why, int ticks = 200) { eltlog::arm (why); armTicks = ticks; }
@@ -395,6 +407,14 @@ public:
             pedalWin->setVisible (true); pedalWin->toFront (true);
         };
         addAndMakeVisible (pedalBtn);
+        drumBtn.setButtonText (eltlang::tr ("Perkusja")); drumBtn.setTooltip (eltlang::tr ("Automat perkusyjny: programowanie rytmu, plik MIDI, wbudowane bębny albo własna wtyczka VST3"));
+        drumBtn.setColour (TextButton::buttonColourId, Colour (0xff1a3f8a));
+        drumBtn.onClick = [this]
+        {
+            if (drumWin == nullptr) { drumWin = std::make_unique<eltdrumui::DrumWindow> (proc.drums, proc.wrapperType == AudioProcessor::wrapperType_Standalone, &laf); drumWin->centreAroundComponent (this, drumWin->getWidth(), drumWin->getHeight()); }
+            drumWin->setVisible (true); drumWin->toFront (true);
+        };
+        addAndMakeVisible (drumBtn);
         optBtn.setButtonText (eltlang::lang() == eltlang::langPl ? String::fromUTF8 ("Język / wygląd") : String ("Language / skin")); optBtn.setTooltip (eltlang::tr ("Wybór języka i wyglądu wtyczki"));
         optBtn.onClick = [this]
         {
@@ -421,7 +441,7 @@ public:
             audioBtn.setColour (TextButton::buttonColourId, Colour (0xff8a1a12));
             audioBtn.onClick = [this]
             {
-                PopupMenu m; m.addItem (1, eltlang::tr ("Ustaw kartę automatycznie (najmniejsze opóźnienie)")); m.addItem (2, eltlang::tr ("Ustawienia dźwięku ręcznie…")); m.addSeparator(); m.addItem (3, eltlang::tr ("Pokaż dziennik błędów (plik)"));
+                PopupMenu m; m.addItem (1, eltlang::tr ("Ustaw kartę automatycznie (najmniejsze opóźnienie)")); m.addItem (2, eltlang::tr ("Ustawienia dźwięku ręcznie…")); m.addSeparator(); m.addItem (3, eltlang::tr ("Pokaż dziennik błędów (plik)")); m.addItem (4, eltlang::tr ("Zgłoś błąd autorowi…"));
                 Component::SafePointer<EltronEditor> safe (this);
                 m.showMenuAsync (PopupMenu::Options().withTargetComponent (&audioBtn), [safe] (int r)
                 {
@@ -430,6 +450,7 @@ public:
                     if (r == 1) { eltlog::add ("uzytkownik: ustaw karte automatycznie"); safe->proc.armRisk ("automatyczne ustawianie karty"); const auto o = eltaudio::openInterfaceFirst (h->deviceManager);
                                   AlertWindow::showMessageBoxAsync (o.ok ? MessageBoxIconType::InfoIcon : MessageBoxIconType::WarningIcon, eltlang::tr ("Karta dźwiękowa"), eltaudio::describe (o, o.tries > 0)); }
                     if (r == 3) eltlog::file().revealToUser();
+                    if (r == 4) showReport (eltlog::makeReport ("zgloszenie reczne", eltlog::logTail()), eltlang::tr ("Zgłoszenie błędu"), safe.getComponent());
                 });
             };
             if (proc.safeStart)
@@ -440,6 +461,12 @@ public:
             }
             else if (holder->deviceManager.getCurrentAudioDevice() == nullptr)            // karta nie otworzyla sie przy starcie: sprobuj sam innych ustawien (najpierw bezpieczne tryby)
                 MessageManager::callAsync ([] { if (auto* h = StandalonePluginHolder::getInstance()) if (h->deviceManager.getCurrentAudioDevice() == nullptr) eltaudio::openInterfaceFirst (h->deviceManager); });
+            if (eltlog::crashFile().existsAsFile())                                   // poprzednim razem program zamknal sie z bledem: zaproponuj zgloszenie (nic nie idzie bez klikniecia)
+            {
+                const String det = eltlog::crashFile().loadFileAsString(); eltlog::crashFile().deleteFile();
+                const auto rp = eltlog::makeReport ("awaria programu", det); Component::SafePointer<EltronEditor> safe (this);
+                MessageManager::callAsync ([safe, rp] { if (safe != nullptr) showReport (rp, eltlang::tr ("Poprzednim razem program zamknął się z błędem"), safe.getComponent()); });
+            }
             addAndMakeVisible (audioBtn); standalone = true;
             if (holder->settings != nullptr && ! holder->settings->getBoolValue ("eltronInputOn", false))
             { holder->settings->setValue ("eltronInputOn", true); holder->getMuteInputValue().setValue (false); holder->saveAudioDeviceState();
@@ -447,8 +474,20 @@ public:
         }
 #endif
         setSize (800, 836); bassShown = ! proc.isBass(); timerCallback(); startTimerHz (30);
+        if (! eltsplash::Splash::shownOnce())                                      // ekran powitalny: raz po uruchomieniu, 3 sekundy albo do klikniecia
+        { eltsplash::Splash::shownOnce() = true; splash = std::make_unique<eltsplash::Splash> ("v " ELTRON_VERSION); addAndMakeVisible (*splash); splash->setBounds (getLocalBounds()); splash->toFront (false); }
     }
-    ~EltronEditor() override { stopTimer(); eqWin.reset(); tunerWin.reset(); gateWin.reset(); pedalWin.reset(); setLookAndFeel (nullptr); }
+    // Okno zgloszenia bledu: pokazuje kod i dokladnie to, co zostanie wyslane. Wysylka tylko po kliknieciu uzytkownika.
+    static void showReport (const eltlog::Report& rp, const String& title, Component* parent)
+    {
+        const String msg = eltlang::tr ("Kod błędu: ") + rp.code + "\n\n"
+            + eltlang::tr ("Możesz wysłać zgłoszenie autorowi, żeby mógł to naprawić. Zgłoszenie zawiera tylko: kod błędu, wersję programu, wersję Windows i techniczny ślad błędu (poniżej). Nie zawiera nagrań, plików ani danych osobowych.\n\nNic nie zostanie wysłane bez Twojego kliknięcia. „Otwórz zgłoszenie” otwiera w przeglądarce stronę programu na GitHubie z gotowym tekstem (potrzebne konto GitHub; zgłoszenie będzie publiczne). „Kopiuj” kopiuje tekst, żeby wkleić go autorowi np. na Facebooku.")
+            + "\n\n" + rp.text.substring (0, 900);
+        AlertWindow::showAsync (MessageBoxOptions().withIconType (MessageBoxIconType::WarningIcon).withTitle (title).withMessage (msg)
+                                    .withButton (eltlang::tr ("Otwórz zgłoszenie")).withButton (eltlang::tr ("Kopiuj")).withButton (eltlang::tr ("Nie teraz")).withAssociatedComponent (parent),
+                                [rp] (int r) { if (r == 1) URL (eltlog::issueUrl (rp)).launchInDefaultBrowser(); else if (r == 2) SystemClipboard::copyTextToClipboard (rp.text); });
+    }
+    ~EltronEditor() override { stopTimer(); eqWin.reset(); tunerWin.reset(); gateWin.reset(); pedalWin.reset(); drumWin.reset(); splash.reset(); setLookAndFeel (nullptr); }
 
     void paint (Graphics& g) override
     {
@@ -477,7 +516,7 @@ public:
         }
         else {
         for (int i = 0; i < 8; ++i) label (eltlang::tr (kKnobNames[i]).toUpperCase(), { knob[i].getX(), knob[i].getY() - 16, knob[i].getWidth(), 16 }, Justification::centred);
-        g.setFont (Font (FontOptions (11.5f, Font::bold))); label (eltlang::tr ("KOLUMNA I MIKROFONY"), { pr.getX() + 16, pr.getY() + 10, 134, 22 }, Justification::centredLeft);
+        g.setFont (Font (FontOptions (11.5f, Font::bold))); label (eltlang::tr ("KOLUMNA"), { pr.getX() + 16, pr.getY() + 10, 60, 22 }, Justification::centredLeft);
         g.setFont (Font (FontOptions (11.0f, Font::bold)));
         label (eltlang::tr ("KOLUMNA"), { cabBox.getX(), cabBox.getY() - 15, 150, 14 }, Justification::centredLeft);
         label (eltlang::tr ("MIKROFON 1"), { mic1Box.getX(), mic1Box.getY() - 15, 150, 14 }, Justification::centredLeft);
@@ -502,7 +541,7 @@ public:
         const auto h = headRect(); const int w = (h.getWidth() - 36) / 8;
         for (int i = 0; i < 8; ++i) knob[i].setBounds (h.getX() + 18 + i * w + 2, h.getY() + 90, w - 4, 122);
         const auto pr = panelRect();
-        eqBtn.setBounds (pr.getRight() - 82, pr.getY() + 9, 66, 24); tunerBtn.setBounds (pr.getRight() - 134, pr.getY() + 9, 50, 24); gateBtn.setBounds (pr.getRight() - 192, pr.getY() + 9, 56, 24); pedalBtn.setBounds (pr.getRight() - 276, pr.getY() + 9, 82, 24);
+        eqBtn.setBounds (pr.getRight() - 82, pr.getY() + 9, 66, 24); tunerBtn.setBounds (pr.getRight() - 134, pr.getY() + 9, 50, 24); gateBtn.setBounds (pr.getRight() - 192, pr.getY() + 9, 56, 24); pedalBtn.setBounds (pr.getRight() - 276, pr.getY() + 9, 82, 24); drumBtn.setBounds (pr.getRight() - 348, pr.getY() + 9, 70, 24);
         cabBox.setBounds (pr.getX() + 14, pr.getY() + 52, pr.getWidth() - 28, 24);
         mic1Box.setBounds (pr.getX() + 14, pr.getY() + 96, (pr.getWidth() - 36) / 2, 24);
         mic2Box.setBounds (pr.getX() + 22 + (pr.getWidth() - 36) / 2, pr.getY() + 96, (pr.getWidth() - 36) / 2, 24);
@@ -622,7 +661,7 @@ private:
     }
 
     EltronProcessor& proc; eltskin::KnobLAF laf;
-    ComboBox modelBox, boostBox, cabBox, mic1Box, mic2Box, presetBox; TextButton prevBtn, nextBtn, saveBtn, delBtn, irBtn, aboutBtn, audioBtn, eqBtn, tunerBtn, bassBtn, gateBtn, optBtn; int chosenLang = eltlang::lang(); std::unique_ptr<eltgate::GateWindow> gateWin; TextButton pedalBtn; std::unique_ptr<eltpedal::PedalWindow> pedalWin; ComboBox bHeadBox, bCabBox; Slider bk[10];
+    ComboBox modelBox, boostBox, cabBox, mic1Box, mic2Box, presetBox; TextButton prevBtn, nextBtn, saveBtn, delBtn, irBtn, aboutBtn, audioBtn, eqBtn, tunerBtn, bassBtn, gateBtn, optBtn; int chosenLang = eltlang::lang(); std::unique_ptr<eltgate::GateWindow> gateWin; std::unique_ptr<eltsplash::Splash> splash; TextButton pedalBtn, drumBtn; std::unique_ptr<eltdrumui::DrumWindow> drumWin; std::unique_ptr<eltpedal::PedalWindow> pedalWin; ComboBox bHeadBox, bCabBox; Slider bk[10];
     std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> bAtt[10]; std::unique_ptr<AudioProcessorValueTreeState::ComboBoxAttachment> aBHead, aBCab; std::unique_ptr<AudioProcessorValueTreeState::ButtonAttachment> aBass;
     bool bassShown = false; int shownBCab = -1; float shownBMic = -1; std::unique_ptr<elteq::EqWindow> eqWin; std::unique_ptr<elttuner::TunerWindow> tunerWin; bool standalone = false; float vuShown = 0.0f; HyperlinkButton fbLink;
     Slider knob[14]; std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> att[14];

@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltron 100
-wzmacniacz gitarowy do death metalu: wtyczka VST3 + osobny program (Windows 10/11, 64-bit)
-WERSJA 1.0.0 – wersja stabilna (po audycie bezpieczeństwa, opis w pliku AUDYT.txt).
+wzmacniacz gitarowy do death metalu z pedalboardem i automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit)
+WERSJA 1.5.0 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
 
 KTO JEST KTO
   Pomysł, koncepcja, brzmienia, nazwy, testy:  Ron Cyanide / FEKALIA DIABŁA
@@ -82,6 +82,27 @@ SZYBKI START DO DEATH METALU
   - Za ostro, syczy: przesuń POZYCJĘ mikrofonu w stronę brzegu albo zmniejsz HIGH CUT.
   - Mało mięsa: MIKS w stronę mikrofonu 421 lub wstęgowego, MID na 6–7.
 
+AUTOMAT PERKUSYJNY (przycisk "Perkusja")
+  - "Automat włączony" + START: gra rytm w pętli razem z gitarą. We wtyczce można włączyć "Tempo z programu muzycznego":
+    wtedy automat startuje i zatrzymuje się razem z programem, w jego tempie.
+  - RYTM "Siatka": programujesz sam. Klik w kratkę = uderzenie, kolejne kliki = akcent, cicho, wyłącz. 1, 2 albo 4 takty.
+    "Gotowe rytmy" wstawiają punkt wyjścia (rock, thrash, d-beat, podwójna stopa, blast beat, doom).
+  - RYTM "Plik MIDI": "Wczytaj MIDI…" i plik gra w pętli (zwykły standard perkusyjny General MIDI). Tempo bierze z pliku,
+    możesz je zmienić suwakiem. "MIDI → siatka" przenosi początek pliku do siatki. "Zapisz jako MIDI…" zapisuje Twój rytm.
+  - DŹWIĘK "Wbudowane bębny": 7 zestawów (rock, metal, death metal z triggerami, jazz, punk, vintage, elektro).
+  - DŹWIĘK "Własna wtyczka VST3": wskazujesz swoją wtyczkę perkusyjną w formacie VST3 (np. MT Power Drum Kit,
+    Steven Slate Drums) i automat gra jej brzmieniem. "Okno wtyczki" otwiera jej własne okno.
+    Wtyczka zapisana w cudzym projekcie nie wczyta się sama, dopóki sam jej nie wybierzesz na swoim komputerze.
+  - Bębny nie przechodzą przez wzmacniacz. Rytm, ustawienia i wczytany plik MIDI zapisują się w projekcie.
+
+ZGŁASZANIE BŁĘDÓW (osobny program)
+  - Jeśli program zamknie się z błędem, przy następnym uruchomieniu pokaże KOD BŁĘDU i zapyta, czy chcesz wysłać zgłoszenie.
+  - Nic nie jest wysyłane samo. "Otwórz zgłoszenie" otwiera w przeglądarce stronę programu na GitHubie z gotowym tekstem
+    (zgłoszenie jest publiczne, potrzebne konto GitHub). "Kopiuj" kopiuje tekst, żeby wkleić go autorowi, np. na Facebooku.
+  - Zgłoszenie zawiera tylko: kod błędu, wersję programu, wersję Windows i techniczny ślad błędu. Bez nazw folderów,
+    bez nagrań, bez danych osobowych. Dokładną treść widzisz w oknie przed wysłaniem.
+  - To samo w każdej chwili: Ustawienia dźwięku > "Zgłoś błąd autorowi…".
+
 PRAWA I LICENCJA
   © Ron Cyanide / FEKALIA DIABŁA. Program jest bezpłatny i ma otwarty kod (licencja GNU GPL w wersji 3).
   Wolno go używać, kopiować, zmieniać i rozdawać dalej na warunkach tej licencji. Warunki autora, które obowiązują każdego:
@@ -105,6 +126,9 @@ UCZCIWIE
   - Zbudowano na bibliotece JUCE 8 (Raw Material Software). VST jest znakiem towarowym Steinberg Media Technologies GmbH.
 
 HISTORIA WERSJI
+  1.5.0 (11.12.2026) – AUTOMAT PERKUSYJNY: programowanie rytmu w siatce, granie pliku MIDI w pętli, 7 wbudowanych zestawów
+                       bębnów albo własna wtyczka perkusyjna VST3, tempo własne lub z programu muzycznego.
+                       Zgłaszanie błędów z kodem błędu (tylko za Twoją zgodą). Ekran powitalny.
   1.0.0 (11.12.2026) – WERSJA STABILNA po audycie bezpieczeństwa. Naprawiony błąd pamięci przy wczytywaniu uszkodzonego
                        projektu, plik IR z cudzego projektu nie może już wskazywać adresu w sieci, za długi plik IR jest
                        przycinany, zepsute liczby w projekcie zamieniają się na wartości domyślne. Program i wtyczka

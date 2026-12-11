@@ -1,19 +1,21 @@
 # NAPIERDALATOR™ – Eltron 100
 
-> 🇬🇧 **ENGLISH:** free death metal guitar amp, VST3 plugin + standalone program for Windows 10/11 (64-bit). The plugin has an English version (button "Language / skin"), a modern skin, a pedalboard with 23 stompboxes (overdrive, distortion, fuzz, Swedish saw, octaver, harmonizer, flanger, phaser, tape echo, reverbs and more) and a limiter. **[DOWNLOAD the ZIP](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100_0.9_BETA.zip)**, unpack it and read `README_EN.txt`.
+> 🇬🇧 **ENGLISH:** free death metal guitar amp, VST3 plugin + standalone program for Windows 10/11 (64-bit). The plugin has an English version (button "Language / skin"), a modern skin, a pedalboard with 23 stompboxes (overdrive, distortion, fuzz, Swedish saw, octaver, harmonizer, flanger, phaser, tape echo, reverbs and more) a limiter and, since 1.5, a **drum machine** (step grid, plays MIDI files, built-in kits or your own VST3 drum plugin). **[DOWNLOAD the ZIP](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100.zip)**, unpack it and read `README_EN.txt`.
 
-**Wzmacniacz gitarowy do death metalu: wtyczka VST3 + osobny program (Windows 10/11, 64-bit).**
-**WERSJA 1.0.0 – stabilna**, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
+**Wzmacniacz gitarowy do death metalu z automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit).**
+**WERSJA 1.5.0** – z automatem perkusyjnym, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
 
 by **Ron Cyanide / FEKALIA DIABŁA**
 
-## ⬇️ [POBIERZ: NAPIERDALATOR_Eltron100_1.0.zip](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100_1.0.zip)
+## ⬇️ [POBIERZ: NAPIERDALATOR_Eltron100.zip](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100.zip)
 
-Suma kontrolna SHA-256 pliku ZIP: `c6aa3587e5dac88d34aaf9be0b3865607a84a6e3f518752e6844284b9d21d409`
+Suma kontrolna SHA-256 pliku ZIP: `ec31684d5aa59f2eb76194980b6e5f37c86cc84ae0bdee1ad2f664ae203f4e4d`
 
 Gotowe do użycia, niczego nie trzeba kompilować.
 
 ![NAPIERDALATOR – Eltron 100](zrzut_okna.png)
+
+![Automat perkusyjny](zrzut_perkusji.png)
 
 ![Korektor i analizator](zrzut_korektora.png)
 
@@ -50,6 +52,7 @@ Windows może pokazać niebieskie okno „System Windows ochronił ten komputer�
 - Stroik pod niskie stroje (H, A, dropy, 7 strun, bas 4 i 5 strun) z wyciszeniem na czas strojenia.
 - Bramka szumów z pełnymi ustawieniami (przycisk „Bramka”), na zły, szumiący sprzęt: próg, redukcja, atak, podtrzymanie, zanikanie, histereza, filtr przydźwięku sieci 50/60 Hz, odszumianie góry, „Naucz się szumu”, 6 gotowych ustawień.
 - Korektor i analizator widma w osobnym oknie: złap punkt na krzywej i przesuń (góra/dół = głośność pasma, lewo/prawo = częstotliwość, kółko myszy = szerokość, dwuklik = wyzeruj, prawy przycisk = rodzaj pasma).
+- **Automat perkusyjny** (przycisk „Perkusja”, od 1.5): siatka do wyklikania rytmu (15 bębnów i blach, do 4 taktów, akcenty, swing, „ludzka ręka”), gotowe rytmy, wczytywanie plików MIDI i granie ich w kółko, zamiana MIDI na siatkę, zapis siatki jako MIDI. 7 wbudowanych zestawów bębnów albo własna wtyczka perkusyjna w formacie VST3. We wtyczce automat może iść równo z tempem programu muzycznego.
 - Wszystkie gałki da się automatyzować w programie muzycznym.
 
 ## Kto jest kto
@@ -71,10 +74,15 @@ Specjalne pozdrowienia dla: Kurczak Niszczyciel, Death Reich, Imprecation, Salig
 ## Podoba się?
 
 Zaobserwuj **FEKALIA DIABŁA** na Facebooku – to najlepsze podziękowanie: https://www.facebook.com/share/1BoDjJRAUF/
-Tam też zgłaszaj błędy i pomysły.
+Tam też zgłaszaj pomysły.
+
+## Zgłaszanie błędów
+
+Program niczego nie wysyła sam i nie łączy się z internetem. Jeśli się wysypie, przy następnym uruchomieniu pokaże okno z kodem błędu (np. `E100-1A2B3C4D`) i krótkim raportem technicznym: wersja programu, system, rodzaj błędu, ostatnie wiersze dziennika. W raporcie nie ma Twoich plików, nagrań ani nazwy użytkownika. Możesz wtedy kliknąć „Otwórz zgłoszenie” (otworzy się [formularz na GitHubie](https://github.com/strzygaTV/e100-p/issues), zgłoszenie jest publiczne i wysyłasz je sam) albo „Kopiuj” i wkleić raport autorowi. Możesz też nic nie robić.
 
 ## Historia wersji
 
+- **1.5.0** (11.12.2026) – **automat perkusyjny** (siatka, pliki MIDI, wbudowane bębny albo własna wtyczka VST3), zgłaszanie błędów z kodem, ekran powitalny. Wzmacniacz i brzmienia bez zmian.
 - **1.0.0** (11.12.2026) – **wersja stabilna po audycie bezpieczeństwa.** Naprawiony błąd pamięci przy wczytywaniu uszkodzonego projektu, plik IR z cudzego projektu nie może wskazywać adresu w sieci, za długi plik IR jest przycinany, zepsute liczby w projekcie zamieniają się na domyślne. Zabezpieczenia Windows (CFG, ASLR, DEP). Brzmienia bez zmian.
 - **0.9.16 BETA** (10.12.2026) – porządki w nazwach i opisach: wzmacniacz jest w pełni samodzielnym programem i wtyczką.
 - **0.9.15 BETA** (10.12.2026) – osobny program obsługuje ASIO (sterownik karty, najmniejsze opóźnienie); automat próbuje go jako pierwszego, potem ASIO4ALL / FlexASIO, potem zwykłe tryby Windows. Licencja GNU GPL 3 i otwarty kod (folder `zrodla`). Nowa ikona.

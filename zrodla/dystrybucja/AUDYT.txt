@@ -1,5 +1,5 @@
-NAPIERDALATOR™ – Eltron 100, wersja 1.0.0
-AUDYT BEZPIECZEŃSTWA I STABILNOŚCI (11.12.2026)
+NAPIERDALATOR™ – Eltron 100
+AUDYT BEZPIECZEŃSTWA I STABILNOŚCI (11.12.2026, wersja 1.0.0; uzupełniony dla 1.5.0)
 
 CO TO JEST
   Przegląd całego kodu wtyczki VST3 i osobnego programu oraz testy na celowo zepsutych danych.
@@ -7,7 +7,8 @@ CO TO JEST
 
 CO PROGRAM ROBI NA TWOIM KOMPUTERZE
   - Nie łączy się sam z internetem, nie wysyła żadnych danych, nie ma licznika ani telemetrii.
-    Jedyny wyjątek: kliknięcie linku "Zaobserwuj na Facebooku" otwiera stronę w Twojej przeglądarce.
+    Wyjątki, zawsze po Twoim kliknięciu: link "Zaobserwuj na Facebooku" i "Otwórz zgłoszenie" (błąd) otwierają stronę
+    w Twojej przeglądarce.
   - Zapisuje pliki tylko w folderze  %AppData%\NAPIERDALATOR Eltron 100  (własne brzmienia, język i wygląd,
     a w osobnym programie także dziennik błędów) oraz ustawienia karty w  %AppData%\NAPIERDALATOR.settings.
   - Dziennik błędów zawiera: wersję Windows, nazwę procesora, nazwy kart dźwiękowych i komunikaty błędów.
@@ -15,6 +16,14 @@ CO PROGRAM ROBI NA TWOIM KOMPUTERZE
   - Nie wymaga uprawnień administratora. Tylko plik ZAINSTALUJ_WTYCZKE.bat prosi o nie, bo kopiuje wtyczkę
     do folderu  C:\Program Files\Common Files\VST3. Możesz też skopiować folder ręcznie.
   - Nie instaluje sterowników ani usług, nie zmienia rejestru, nie uruchamia się sam z systemem.
+
+NOWE W 1.5.0 – CO SPRAWDZONO
+  - Automat perkusyjny: 600 celowo zepsutych plików MIDI i 1260 zepsutych zapisów ustawień: bez awarii.
+  - Własna wtyczka VST3 to obcy kod, który działa wewnątrz programu z Twoimi uprawnieniami. Dlatego program wczytuje
+    tylko wtyczkę, którą sam wskazałeś na tym komputerze. Ścieżka wtyczki z cudzego projektu nie wczyta się sama,
+    a adresy sieciowe są odrzucane. Za błędy samej wtyczki odpowiada jej producent.
+  - Zgłoszenie błędu: nic nie jest wysyłane samo; program tylko otwiera stronę w przeglądarce albo kopiuje tekst,
+    po Twoim kliknięciu. Ze śladu błędu usuwane są nazwy folderów (bywa w nich nazwa użytkownika Windows).
 
 CO ZNALAZŁEM I NAPRAWIŁEM W WERSJI 1.0.0
   1. POWAŻNE: błąd pamięci przy wczytywaniu uszkodzonego projektu albo presetu. Zepsute bajty w zapisanych
