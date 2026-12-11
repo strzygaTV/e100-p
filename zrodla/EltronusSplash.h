@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - ekran powitalny (styl kserowanego zina z lat 90.). Pokazuje sie raz po uruchomieniu, znika po 5 s albo po kliknieciu.
+// ELTRONUS - ekran powitalny (styl kserowanego zina z lat 90.). Pokazuje sie raz po uruchomieniu, znika po 5 s albo po kliknieciu.
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
-#include "EltronSplashGfx.h"
+#include "EltronusSplashGfx.h"
 
 namespace eltsplash
 {
@@ -21,7 +21,7 @@ public:
         const Rectangle<float> r = Rectangle<float> (0, 0, img.getWidth() * sc, img.getHeight() * sc).withCentre (getLocalBounds().toFloat().getCentre());
         g.setOpacity (alpha); g.drawImage (img, r);
         g.setColour (Colour (0xffc4d6f0).withAlpha (alpha)); g.setFont (Font (FontOptions (Font::getDefaultMonospacedFontName(), 13.0f * sc, Font::bold)));
-        g.drawText (version, Rectangle<float> (r.getX() + 353.0f * sc, r.getY() + 372.0f * sc, 300.0f * sc, 18.0f * sc), Justification::centredLeft);
+        g.drawText (version, Rectangle<float> (r.getX() + 353.0f * sc, r.getY() + 351.0f * sc, 300.0f * sc, 18.0f * sc), Justification::centredLeft);
     }
     void mouseDown (const MouseEvent&) override { if (t0 != 0) t0 = jmin (t0, Time::getMillisecondCounter() - (uint32) holdMs); }
     static constexpr int holdMs = 5000, fadeMs = 500;                          // pelne 5 sekund liczone od chwili, gdy ekran naprawde pojawil sie na monitorze

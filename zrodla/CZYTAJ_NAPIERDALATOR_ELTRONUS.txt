@@ -1,4 +1,4 @@
-NAPIERDALATOR - Eltron 100   (wersja 1.5.3)
+NAPIERDALATOR - Eltronus   (wersja 1.6.0)
 by Ron Cyanide / FEKALIA DIABŁA - bezplatny, otwarty kod: GNU GPL v3 + warunki dodatkowe (LICENSE, LICENCJA_WARUNKI_DODATKOWE.txt)
 
 Samodzielny wzmacniacz gitarowy jako:
@@ -7,7 +7,7 @@ Samodzielny wzmacniacz gitarowy jako:
 
 CO JEST W SRODKU
   - 7 modeli wzmacniacza: 6 klasycznych (Czysty, Przester klasyczny, High gain, Brutal Death,
-    Buzzsaw, Eltron 100) + nowy "NOKAUT (death, ciasny i miesisty)".
+    Buzzsaw, Eltronus) + nowy "NOKAUT (death, ciasny i miesisty)".
   - Boost (overdrive typu TS przed piecem): jak w modelu / wylaczony / wlaczony.
   - Galki: Gain, Bass, Mid, Treble, Presence, Poziom, Bramka, Tight.
   - NOWA sekcja KOLUMNA I MIKROFONY:
@@ -20,37 +20,37 @@ CO JEST W SRODKU
       * wykres charakterystyki kolumny na zywo,
       * "Wczytaj IR..." - wlasny plik odpowiedzi impulsowej (WAV).
   - 41 gotowych brzmien: 14 "KAPELE" + 8 "NOKAUT" + 19 klasycznych.
-    Strzalki < > przelaczaja brzmienia. "Zapisz" / "Usun" - wlasne presety (plik w AppData\NAPIERDALATOR Eltron 100).
+    Strzalki < > przelaczaja brzmienia. "Zapisz" / "Usun" - wlasne presety (plik w AppData\NAPIERDALATOR Eltronus).
   - Wszystkie galki da sie automatyzowac w programie muzycznym.
 
 JAK ZBUDOWAC (Windows 11)
   Potrzebne (raz): Visual Studio 2022 lub 2026 Build Tools ("Desktop development with C++"), Git, CMake.
-  1. Rozpakuj ZIP np. do C:\NAPIERDALATOR_Eltron100
-  2. Kliknij dwa razy ZBUDUJ_NAPIERDALATOR_ELTRON.bat (pierwszy raz kilka-kilkanascie minut, pobiera JUCE).
+  1. Rozpakuj ZIP np. do C:\NAPIERDALATOR_Eltronus
+  2. Kliknij dwa razy ZBUDUJ_NAPIERDALATOR_ELTRONUS.bat (pierwszy raz kilka-kilkanascie minut, pobiera JUCE).
   3. Powstanie folder GOTOWE:
        GOTOWE\Wtyczka VST3\NAPIERDALATOR.vst3   -> skopiuj do C:\Program Files\Common Files\VST3
-       GOTOWE\Osobny program\NAPIERDALATOR Eltron 100.exe   -> uruchom; przycisk "Ustawienia dzwieku..." = wybor interfejsu
+       GOTOWE\Osobny program\NAPIERDALATOR Eltronus.exe   -> uruchom; przycisk "Ustawienia dzwieku..." = wybor interfejsu
   Blad? Wyslij plik log.txt z tego folderu.
 
 ZMIANY
-  1.5.0 - automat perkusyjny: EltronDrumDSP.h + EltronRoomDSP.h (silnik bebnow, bank liczony dla 48 kHz w watku w tle), EltronDrums.h (eltdrums::Machine: siatka, plik MIDI, tempo hosta, hosting wtyczki VST3 z lista zaufanych sciezek), EltronDrumUI.h (okno). Zgloszenie bledu: eltlog::makeReport/issueUrl, awaria.znacznik. Ekran powitalny: EltronSplash.h + EltronSplashGfx.h (dystrybucja/splash/splash.py). Test 21. MSVC: /Zi + /DEBUG (plik .pdb do odczytu zgloszen, poza paczka).
+  1.5.0 - automat perkusyjny: EltronusDrumDSP.h + EltronusRoomDSP.h (silnik bebnow, bank liczony dla 48 kHz w watku w tle), EltronusDrums.h (eltdrums::Machine: siatka, plik MIDI, tempo hosta, hosting wtyczki VST3 z lista zaufanych sciezek), EltronusDrumUI.h (okno). Zgloszenie bledu: eltlog::makeReport/issueUrl, awaria.znacznik. Ekran powitalny: EltronusSplash.h + EltronusSplashGfx.h (dystrybucja/splash/splash.py). Test 21. MSVC: /Zi + /DEBUG (plik .pdb do odczytu zgloszen, poza paczka).
   1.0.0 - wersja stabilna po audycie: eltfx::cleanSettingsText (uszkodzony tekst ustawien psul pamiec w StringArray::fromTokens), walidacja UTF-8 i rozmiaru stanu, Engine::irPathAllowed/irFileAllowed (bez sciezek sieciowych, max 64 MB, przyciecie do 2 s), safeNum (NaN), test 20 (fuzzing), MSVC /guard:cf.
   0.9.16 BETA - wtyczka i program sa calkowicie samodzielne: usuniete wszystkie odwolania do innego programu (nazwy, opisy, komentarze).
-  0.9.15 BETA - licencja GNU GPL v3 + warunki dodatkowe (pkt 7b/7c/7e), ASIO wlaczone (CMake ELTRON_ASIO, domyslnie ON na Windows), nowa ikona (ikona/icon_512.png, skrypt dystrybucja/ikona_propozycja/ik.py).
-  0.9.14 BETA - osobny program: dziennik (eltlog w EltronAudioFix.h, AppData/NAPIERDALATOR Eltron 100/dziennik.txt), znacznik awarii i tryb bezpieczny (kasuje audioSetup z NAPIERDALATOR.settings), openBest(safeFirst).
-  0.9.13 BETA - EltronAudioFix.h (eltaudio::openBest): automatyczne otwieranie karty z zapasowymi ustawieniami; w osobnym programie w menu przycisku "Ustawienia dzwieku" i przy starcie bez karty.
-  0.9.12 BETA - 16 nowych kostek (EltronFx.h: 23 kostki, placed[] = na desce, kolejnosc dowolna w grupie, zapis w formacie "2|..."; stary "1|..." wczytywany), okno z "+" i "x".
-  0.9.11 BETA - pedalboard i limiter (EltronFx.h: eltfx::Settings/Board w elt::Engine; okno EltronPedals.h; atrybut "pedals"), rodzaje poglosu/echa, preset + kolumna STAY BRUTAL (kolumna 11, ostatni preset gitarowy), znak TM.
-  0.9.10 BETA - jezyk PL/EN (EltronLang.h + slownik EltronLangEn.inc, eltlang::tr) i skorka nowoczesna (eltskin, eltlang::skin()); ustawienia.xml w AppData.
+  0.9.15 BETA - licencja GNU GPL v3 + warunki dodatkowe (pkt 7b/7c/7e), ASIO wlaczone (CMake ELTRONUS_ASIO, domyslnie ON na Windows), nowa ikona (ikona/icon_512.png, skrypt dystrybucja/ikona_propozycja/ik.py).
+  0.9.14 BETA - osobny program: dziennik (eltlog w EltronusAudioFix.h, AppData/NAPIERDALATOR Eltronus/dziennik.txt), znacznik awarii i tryb bezpieczny (kasuje audioSetup z NAPIERDALATOR.settings), openBest(safeFirst).
+  0.9.13 BETA - EltronusAudioFix.h (eltaudio::openBest): automatyczne otwieranie karty z zapasowymi ustawieniami; w osobnym programie w menu przycisku "Ustawienia dzwieku" i przy starcie bez karty.
+  0.9.12 BETA - 16 nowych kostek (EltronusFx.h: 23 kostki, placed[] = na desce, kolejnosc dowolna w grupie, zapis w formacie "2|..."; stary "1|..." wczytywany), okno z "+" i "x".
+  0.9.11 BETA - pedalboard i limiter (EltronusFx.h: eltfx::Settings/Board w elt::Engine; okno EltronusPedals.h; atrybut "pedals"), rodzaje poglosu/echa, preset + kolumna STAY BRUTAL (kolumna 11, ostatni preset gitarowy), znak TM.
+  0.9.10 BETA - jezyk PL/EN (EltronusLang.h + slownik EltronusLangEn.inc, eltlang::tr) i skorka nowoczesna (eltskin, eltlang::skin()); ustawienia.xml w AppData.
   0.9.9 BETA - odpornosc na zmiane urzadzenia: prepareToPlay z blednymi wartosciami (0 Hz itp.), blokady prepLock/audioLock, cisza gdy nieprzygotowane.
-  0.9.8 BETA - bramka szumow z oknem (elt::GateSettings/NoiseGate w EltronDSP.h, okno EltronGate.h): filtr przydzwieku, odszumianie gory, nauka szumu.
+  0.9.8 BETA - bramka szumow z oknem (elt::GateSettings/NoiseGate w EltronusDSP.h, okno EltronusGate.h): filtr przydzwieku, odszumianie gory, nauka szumu.
   0.9.7 BETA - szlif: wygladzanie GAIN/POZIOM, nadprobkowanie wg czestotliwosci (8x/4x/2x), ADAA w basie (fuzz/metal), zabezpieczenia NaN, fade przy gitara/bas.
-  0.9.6 BETA - tryb BAS (EltronBass.h + NapBassDSP.h/NapVoxDSP.h): prawdziwy bas, bez oktawera; 9 brzmien BAS.
-  0.9.5 BETA - stroik (EltronTuner.h): YIN na czystym wejsciu, niskie stroje, wyciszenie na czas strojenia.
-  0.9.4 BETA - okno "Korektor i analizator" (EltronEQ.h): widmo na zywo + korektor 8 pasm z punktami przesuwanymi myszka; zapis w stanie wtyczki.
+  0.9.6 BETA - tryb BAS (EltronusBass.h + NapBassDSP.h/NapVoxDSP.h): prawdziwy bas, bez oktawera; 9 brzmien BAS.
+  0.9.5 BETA - stroik (EltronusTuner.h): YIN na czystym wejsciu, niskie stroje, wyciszenie na czas strojenia.
+  0.9.4 BETA - okno "Korektor i analizator" (EltronusEQ.h): widmo na zywo + korektor 8 pasm z punktami przesuwanymi myszka; zapis w stanie wtyczki.
   0.9.3 BETA - 14 nowych brzmien "KAPELE" (miesisty death metal na wzor znanych zespolow), razem 41.
   0.9.2 BETA - szlif brzmien: oversampling 8x, wygladzanie antyaliasingowe stopnia mocy, nowa bramka, wyrownane presety.
-  0.9.1 BETA - wyglad jak prawdziwy Eltron 100, przycisk "Ustawienia dzwieku...", wejscie wlaczone od startu, nowa dedykacja.
+  0.9.1 BETA - wyglad jak prawdziwy Eltronus, przycisk "Ustawienia dzwieku...", wejscie wlaczone od startu, nowa dedykacja.
   0.9.0 BETA - pierwsza wersja udostepniana ludziom (wczesniejsze numery 1.0.x byly robocze). Realistyczna grafika (render): tolex, chrom,
           tkanina maskownicy, glosniki, mikrofon na statywie, galki 3D, mosiezna tabliczka z dedykacja. Zastrzezenie praw i przycisk
           "O wtyczce / prawa". Gotowa wersja Windows budowana automatycznie na GitHubie (.github/workflows/windows.yml),
@@ -83,12 +83,12 @@ UCZCIWIE
     Wersji .exe/.vst3 dla Windows nie da sie tu zbudowac - buduje sie ja plikiem .bat. Nikt jej jeszcze nie odsluchal na zywo.
 
 PLIKI
-  EltronDSP.h       - silnik dzwieku (wzmacniacz + kolumna/mikrofony)
-  EltronPresets.h   - 41 gotowych brzmien
-  EltronSkin.h      - wyglad;  EltronGfx.h - wbudowana grafika (tlo i galka, plik generowany)
-  EltronEQ.h        - okno korektora i analizatora widma
-  EltronTuner.h     - stroik
-  EltronGate.h      - okno bramki szumow (wspolne z programem)
-  EltronBass.h      - tryb BAS (tor basowy, brzmienia); NapBassDSP.h, NapVoxDSP.h - modul basowy wspolny z programem
-  EltronPlugin.cpp  - wtyczka i okno
+  EltronusDSP.h       - silnik dzwieku (wzmacniacz + kolumna/mikrofony)
+  EltronusPresets.h   - 41 gotowych brzmien
+  EltronusSkin.h      - wyglad;  EltronusGfx.h - wbudowana grafika (tlo i galka, plik generowany)
+  EltronusEQ.h        - okno korektora i analizatora widma
+  EltronusTuner.h     - stroik
+  EltronusGate.h      - okno bramki szumow (wspolne z programem)
+  EltronusBass.h      - tryb BAS (tor basowy, brzmienia); NapBassDSP.h, NapVoxDSP.h - modul basowy wspolny z programem
+  EltronusPlugin.cpp  - wtyczka i okno
   test\             - testy (Linux) + WYNIKI_TESTOW.txt

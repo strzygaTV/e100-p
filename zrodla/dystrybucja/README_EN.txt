@@ -1,11 +1,11 @@
-NAPIERDALATOR – Eltron 100
+NAPIERDALATOR – Eltronus
 guitar and bass amp for death metal: VST3 plugin + standalone program (Windows 10/11, 64-bit)
-VERSION 1.5.3 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
+VERSION 1.6.0 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
 
 WHO IS WHO
   Idea, concept, tones, names, testing:  Ron Cyanide / FEKALIA DIABŁA (Poland)
   The code was generated with the help of AI (Claude) following the author's instructions and feedback.
-  The name is Polish slang, roughly "the thing that hits hard". Eltron 100 was a Polish solid-state amp from the 1970s.
+  The name is Polish slang, roughly "the thing that hits hard". Eltronus was a Polish solid-state amp from the 1970s.
 
 LIKE IT?
   Follow FEKALIA DIABŁA on Facebook – that is the best thank-you:
@@ -14,8 +14,10 @@ LIKE IT?
 
 LANGUAGE AND SKIN
   On a non-Polish Windows the plugin starts in English. To change it, click "Language / skin" in the top right corner:
-  Polski / English, and the skin: "Eltron 100" (looks like the real amp) or "modern" (flat, dark).
+  Polski / English, and the skin: "Eltronus" (looks like the real amp) or "modern" (flat, dark).
   The skin changes at once. The language changes after you reopen the plugin window (standalone: after a restart).
+
+NEW IN 1.6.0: NEW NAME: NAPIERDALATOR(TM) - Eltronus. Your settings and presets move over automatically.
 
 NEW IN 1.5.3: AUTO-UPDATE (only with your consent). On first start choose "Yes, update", "Only notify me" or "No".
 With "Yes" the program downloads a new version from its GitHub page, verifies its checksum and replaces its own
@@ -82,7 +84,7 @@ HOW TO INSTALL
        (Windows will ask for administrator permission.) Or run ZAINSTALUJ_WTYCZKE.bat.
     2. Rescan plugins in your music software (Reaper, Cubase, FL Studio…). Look for NAPIERDALATOR (vendor: Ron Cyanide - FEKALIA DIABLA).
   Standalone program (nothing else needed):
-    1. Run "NAPIERDALATOR Eltron 100.exe" from the "Osobny program" folder. Nothing to install.
+    1. Run "NAPIERDALATOR Eltronus.exe" from the "Osobny program" folder. Nothing to install.
     2. Click the red "Audio settings…" button at the top and choose your audio interface
        (guitar input, output for headphones or speakers). Smaller buffer = lower latency.
     3. The guitar is live at once. Use headphones or monitors, not laptop speakers next to a microphone.
@@ -97,7 +99,7 @@ IF "AUDIO SETTINGS" SHOWS AN ERROR OR THE DEVICE WILL NOT OPEN
   4. Close other programs that hold the sound card.
 
 WHAT IS INSIDE
-  - 7 amp models, including Eltron 100, Buzzsaw (Swedish chainsaw), Brutal Death and NOKAUT.
+  - 7 amp models, including Eltronus, Buzzsaw (Swedish chainsaw), Brutal Death and NOKAUT.
   - Knobs: Gain, Bass, Mid, Treble, Presence, Level, Gate, Tight. Boost in front of the amp.
   - Cabinet and mics: 11 cabinets, 2 microphones with a mix, mic position and distance, cabinet resonance,
     low cut, high cut, live response curve. You can load your own IR file (WAV).
@@ -123,9 +125,9 @@ RIGHTS AND LICENCE
     1. The author (Ron Cyanide / FEKALIA DIABŁA) and the link to his page must stay in the code, the description
        and the "About / rights" window.
     2. A modified version must be clearly marked as modified: by whom and when.
-    3. The NAPIERDALATOR™ name and trade mark are not covered by the licence. A modified version must be released
+    3. NAPIERDALATOR™ is a trade mark of the author (Ron Cyanide / FEKALIA DIABŁA) and remains his property, on its own and in every product name, including "NAPIERDALATOR™ Eltronus". The name and the mark are not covered by the licence. A modified version must be released
        under a different name.
-  Full text: LICENSE.txt and LICENCJA_WARUNKI_DODATKOWE.txt in this package. Source: https://github.com/strzygaTV/e100-p
+  Full text: LICENSE.txt and LICENCJA_WARUNKI_DODATKOWE.txt in this package. Source: https://github.com/strzygaTV/eltronus
   No warranty. Built with JUCE (AGPL 3). ASIO is a trademark and software of Steinberg Media Technologies GmbH.
   VST is a registered trademark of Steinberg Media Technologies GmbH.
   Gear and band names in the presets only describe a style of tone; they belong to their owners

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - gotowe brzmienia. Pierwsze 19 = brzmienia klasyczne
+// ELTRONUS - gotowe brzmienia. Pierwsze 19 = brzmienia klasyczne
 // z mikrofonem "Neutralny". Dalej nowe brzmienia "NOKAUT".
 #pragma once
 namespace elt
@@ -17,7 +17,7 @@ static const Preset kPresets[] = {
     { "Amerykański death metal – Morrisound (Scott Burns)", 3, 8.0f, 5.5f, 3.5f, 6.5f, 6.5f, 5.0f, 4.0f, 7.5f, 0 },
     { "Amerykański death – Immolation / Autopsy", 3, 7.5f, 7.5f, 5.5f, 3.5f, 3.0f, 5.0f, 3.0f, 3.0f, 2 },
     { "War metal – Blasphemy / Vasaeleth", 4, 10.0f, 3.5f, 6.0f, 8.5f, 8.0f, 5.0f, 3.0f, 7.0f, 1 },
-    { "Eltron 100 – brzmienie Unitrosa (PRL, tranzystor)", 5, 4.5f, 7.0f, 5.0f, 6.5f, 4.0f, 6.6f, 1.0f, 1.0f, 5 },
+    { "Eltronus – brzmienie Unitrosa (PRL, tranzystor)", 5, 4.5f, 7.0f, 5.0f, 6.5f, 4.0f, 6.6f, 1.0f, 1.0f, 5 },
     { "Zespół: Incantation (Onward to Golgotha)", 3, 8.0f, 7.5f, 4.5f, 4.0f, 3.5f, 5.0f, 3.0f, 3.0f, 6 },
     { "Zespół: Morbid Angel (Altars / Blessed Are the Sick)", 2, 9.0f, 6.0f, 5.0f, 6.5f, 6.0f, 5.0f, 3.0f, 6.0f, 0 },
     { "Zespół: Vader (Necropolis / De Profundis)", 3, 8.5f, 6.5f, 5.0f, 6.0f, 6.0f, 5.0f, 3.0f, 7.0f, 0 },
@@ -39,7 +39,7 @@ static const Preset kPresets[] = {
     { "NOKAUT – Tampa / Morrisound: ciasno i do przodu",       3, 8.0f, 6.0f, 4.5f, 6.5f, 6.5f, 4.1f, 4.0f, 7.5f, 10, 1,  2, 4.0f, 4.0f, 1.0f, 6.5f, 3.0f, 7.5f, 2 },
     { "NOKAUT – Brutal / slam: gruby dół, wstęga",             3, 8.5f, 7.0f, 4.5f, 5.5f, 5.0f, 4.6f, 4.5f, 6.0f, 8,  1,  3, 4.5f, 5.5f, 1.5f, 8.0f, 3.0f, 6.5f, 2 },
     { "NOKAUT – Old school UK: środek jak taran",              6, 6.5f, 6.0f, 7.5f, 5.5f, 5.0f, 4.2f, 3.0f, 6.0f, 8,  2,  1, 3.0f, 5.0f, 1.0f, 6.0f, 2.5f, 7.0f, 0 },
-    { "NOKAUT – Eltron 100 + death 4x12 (PRL na sterydach)",   5, 6.0f, 6.5f, 5.5f, 6.0f, 5.0f, 4.7f, 2.0f, 4.0f, 8,  2,  1, 3.0f, 4.5f, 1.0f, 6.5f, 2.5f, 7.5f, 2 },
+    { "NOKAUT – Eltronus + death 4x12 (PRL na sterydach)",   5, 6.0f, 6.5f, 5.5f, 6.0f, 5.0f, 4.7f, 2.0f, 4.0f, 8,  2,  1, 3.0f, 4.5f, 1.0f, 6.5f, 2.5f, 7.5f, 2 },
     { "NOKAUT – War metal: surowo, środek membrany",           4, 10.0f, 4.5f, 6.0f, 7.5f, 7.0f, 3.4f, 3.0f, 7.0f, 7, 1,  0, 0.0f, 2.0f, 0.0f, 5.0f, 2.0f, 8.5f, 0 },
     // ---- KAPELE: miesiste brzmienia na wzor znanych zespolow death metalowych (interpretacje ze sluchu plyt, nie kopie sprzetu)
     { "KAPELA: Cannibal Corpse (Tomb of the Mutilated) – rzeźnia z Tampy", 3, 8.5f, 7.5f, 4.0f, 6.5f, 6.0f, 4.2f, 4.0f, 6.5f, 10, 1, 2, 4.0f, 4.0f, 1.0f, 7.0f, 3.0f, 7.5f, 2 },

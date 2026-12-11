@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title NAPIERDALATOR Eltron 100 - budowanie wtyczki VST3 i programu
+title NAPIERDALATOR Eltronus - budowanie wtyczki VST3 i programu
 cd /d "%~dp0"
 echo.
-echo ===== NAPIERDALATOR - Eltron 100 (VST3 + osobny program) =====
+echo ===== NAPIERDALATOR - Eltronus (VST3 + osobny program) =====
 echo by Ron Cyanide / FEKALIA DIABLA
 echo Pierwszy raz trwa kilka-kilkanascie minut (pobiera JUCE z internetu).
 echo.
@@ -50,13 +50,13 @@ mkdir "GOTOWE"
 mkdir "GOTOWE\Wtyczka VST3"
 mkdir "GOTOWE\Osobny program"
 xcopy /e /i /q /y "%VST%" "GOTOWE\Wtyczka VST3\NAPIERDALATOR.vst3" >nul
-if defined EXE copy /y "%EXE%" "GOTOWE\Osobny program\NAPIERDALATOR Eltron 100.exe" >nul
+if defined EXE copy /y "%EXE%" "GOTOWE\Osobny program\NAPIERDALATOR Eltronus.exe" >nul
 echo.
 echo GOTOWE.
 echo  - Wtyczka:  %CD%\GOTOWE\Wtyczka VST3\NAPIERDALATOR.vst3
 echo    skopiuj folder "NAPIERDALATOR.vst3" do:  C:\Program Files\Common Files\VST3
 echo    (potrzebne uprawnienia administratora), potem przeskanuj wtyczki w programie muzycznym (Reaper, Cubase, FL...).
-echo  - Osobny program:  %CD%\GOTOWE\Osobny program\NAPIERDALATOR Eltron 100.exe
+echo  - Osobny program:  %CD%\GOTOWE\Osobny program\NAPIERDALATOR Eltronus.exe
 echo    uruchom, kliknij "Options" u gory i wybierz interfejs audio (ASIO / WASAPI).
 echo.
 start "" "GOTOWE"

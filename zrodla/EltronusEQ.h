@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - okno "Korektor i analizator": zywe widmo dzwieku + krzywa korekcji z punktami przesuwanymi myszka.
+// ELTRONUS - okno "Korektor i analizator": zywe widmo dzwieku + krzywa korekcji z punktami przesuwanymi myszka.
 // Wyglad wlasny (autor: Ron Cyanide / FEKALIA DIABLA).
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_dsp/juce_dsp.h>
-#include "EltronDSP.h"
-#include "EltronLang.h"
+#include "EltronusDSP.h"
+#include "EltronusLang.h"
 namespace elteq
 {
 using namespace juce;

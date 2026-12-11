@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - stroik gitarowy pod niskie stroje (osobne okno).
+// ELTRONUS - stroik gitarowy pod niskie stroje (osobne okno).
 // Wykrywanie wysokosci: metoda YIN (znormalizowana roznica) na czystym sygnale gitary sprzed wzmacniacza.
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
-#include "EltronDSP.h"
-#include "EltronLang.h"
+#include "EltronusDSP.h"
+#include "EltronusLang.h"
 namespace elttuner
 {
 using namespace juce;

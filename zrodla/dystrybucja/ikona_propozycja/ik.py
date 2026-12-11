@@ -26,9 +26,9 @@ for i,(sx,sy) in enumerate([(0,0),(1,0),(0,1),(1,1)]):
     d.ellipse([c[0]-22,c[1]-26,c[0]+2,c[1]-6],fill=(90,90,96,255))
 # srebrna tabliczka
 d.rounded_rectangle([cx0+50,cy0+46,cx0+250,cy0+92],radius=6,fill=(214,214,218,255),outline=(110,110,114,255),width=3)
-try: f=ImageFont.truetype('/home/claude/w/eltron/dystrybucja/fonts/Righteous-Regular.ttf',30)
+try: f=ImageFont.truetype('/home/claude/w/eltronus/dystrybucja/fonts/Righteous-Regular.ttf',30)
 except Exception: f=ImageFont.load_default()
-d.text((cx0+150,cy0+69),"eltron 100",font=f,fill=(14,40,120,255),anchor='mm')
+d.text((cx0+150,cy0+69),"eltronus 100",font=f,fill=(14,40,120,255),anchor='mm')
 # narozniki
 for (x,y) in [(cx0,cy0),(cx1,cy0),(cx0,cy1),(cx1,cy1)]:
     d.ellipse([x-20,y-20,x+20,y+20],fill=(150,150,156,255),outline=(60,60,64,255),width=4)
@@ -38,7 +38,7 @@ d.rounded_rectangle([hx0,hy0,hx1,hy1],radius=22,fill=(14,14,16,255),outline=(74,
 d.rounded_rectangle([hx0+26,hy0+26,hx1-26,hy1-30],radius=8,fill=(26,26,29,255),outline=(230,230,230,255),width=3)
 try: fn=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',40)
 except Exception: fn=f
-try: fi=ImageFont.truetype('/home/claude/w/eltron/dystrybucja/fonts/Righteous-Regular.ttf',46)
+try: fi=ImageFont.truetype('/home/claude/w/eltronus/dystrybucja/fonts/Righteous-Regular.ttf',46)
 except Exception: fi=fn
 d.text((hx0+46,hy0+70),"NAPIERDALATOR",font=fi,fill=(245,245,245,255),anchor='lm')
 # lampka

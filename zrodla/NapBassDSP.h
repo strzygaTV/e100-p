@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
 // NAPIERDALATOR Bass - zamienia zwykla gitare w gitare basowa: przesuw w dol wg strojenia gitary i basu, oktawer analogowy (bez opoznienia),
 // sub z detekcji wysokosci, kompresor, glowa basowa (DI / lampa / tranzystor / fuzz / metal z dzieleniem pasma "blend"), korektor 4-pasmowy i paczki basowe.
@@ -72,7 +72,7 @@ public:
     void setParams (const float* p) { if (std::memcmp (cur, p, sizeof (float) * pCount) != 0) { std::memcpy (cur, p, sizeof (float) * pCount); dirty = true; } }
     float shiftNow() const { return shiftSemis (cur); }
     float detectedPitch() const { return voiced > 0.5f ? f0t : 0.0f; }
-    bool alwaysTrack = true;                                   // false = sledzenie wysokosci tylko gdy gra sub (wtyczka Eltron: prawdziwy bas, oszczednosc procesora)
+    bool alwaysTrack = true;                                   // false = sledzenie wysokosci tylko gdy gra sub (wtyczka Eltronus: prawdziwy bas, oszczednosc procesora)
     void process (float* l, float* r, int n) { for (int pos = 0; pos < n; pos += kChunk) chunk (l + pos, r + pos, std::min (kChunk, n - pos)); }
 
 private:

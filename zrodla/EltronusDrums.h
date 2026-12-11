@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - automat perkusyjny: gra rytm z siatki krokow (programowanie) albo z pliku MIDI, w petli.
-// Dzwiek: wbudowane bebny (EltronDrumDSP.h) albo wlasna wtyczka perkusyjna VST3 uzytkownika.
+// ELTRONUS - automat perkusyjny: gra rytm z siatki krokow (programowanie) albo z pliku MIDI, w petli.
+// Dzwiek: wbudowane bebny (EltronusDrumDSP.h) albo wlasna wtyczka perkusyjna VST3 uzytkownika.
 // Tempo: wlasne (przycisk Start) albo z programu muzycznego, w ktorym dziala wtyczka.
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>
-#include "EltronDrumDSP.h"
-#include "EltronFx.h"
+#include "EltronusDrumDSP.h"
+#include "EltronusFx.h"
+#include "EltronusLang.h"
 #include <thread>
 #include <chrono>
 
@@ -38,7 +39,7 @@ static const int kNumStarters = (int) (sizeof (kStarters) / sizeof (kStarters[0]
 // sam wybral ten plik na tym komputerze. Dzieki temu cudzy projekt nie moze kazac wczytac dowolnego pliku z dysku.
 struct Trusted
 {
-    static File file() { auto d = File::getSpecialLocation (File::userApplicationDataDirectory).getChildFile ("NAPIERDALATOR Eltron 100"); d.createDirectory(); return d.getChildFile ("zaufane_wtyczki.txt"); }
+    static File file() { auto d = eltlang::dataDir(); return d.getChildFile ("zaufane_wtyczki.txt"); }
     static StringArray all() { StringArray a; a.addLines (file().loadFileAsString()); a.removeEmptyStrings(); return a; }
     static bool has (const String& path) { return path.isNotEmpty() && all().contains (path, true); }
     static void add (const String& path) { auto a = all(); if (path.isNotEmpty() && ! a.contains (path, true)) { a.add (path); while (a.size() > 50) a.remove (0); file().replaceWithText (a.joinIntoString ("\n")); } }

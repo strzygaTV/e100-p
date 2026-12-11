@@ -1,4 +1,4 @@
-# Ekran powitalny NAPIERDALATOR - Eltron 100: rzezba autora postarzona (pekniecia, ubytki) i wydrukowana grubym rastrem gazetowym,
+# Ekran powitalny NAPIERDALATOR - Eltronus: rzezba autora postarzona (pekniecia, ubytki) i wydrukowana grubym rastrem gazetowym,
 # styl kserowanego zina z lat 90., kolory granatowo-czarne. Uzycie: python3 splash.py <zdjecie> <wersja> <wyjscie.png>
 import sys, math, random
 import numpy as np
@@ -109,15 +109,13 @@ tx = x1+int(10*S); P = tuple(int(v) for v in paper); B = (70, 140, 255)
 d.text((tx, 40*S), "NAPIERDALATOR", font=FB(62*S), fill=P)
 tw = d.textlength("NAPIERDALATOR", font=FB(62*S)); d.text((tx+tw+3*S, 44*S), "TM", font=F('mono', 11*S), fill=P)
 d.rectangle([tx, 112*S, W*S-24*S, 116*S], fill=B)
-d.text((tx, 122*S), "ELTRON 100", font=FB(50*S), fill=B)
+d.text((tx, 122*S), "ELTRONUS", font=FB(50*S), fill=B)
 d.text((tx, 180*S), "WZMACNIACZ  •  PEDALBOARD  •  AUTOMAT PERKUSYJNY", font=F('mono', 9*S), fill=P)
 d.text((tx, 196*S), "DEATH METAL AMP  •  DRUM MACHINE", font=F('mono', 10*S), fill=(130, 160, 215))
-# naklejka "autor" jak z maszyny do pisania
-d.text((tx, 250*S), "AUTOR / AUTHOR:", font=F('mono', 11*S), fill=(130, 160, 215))
-d.text((tx, 266*S), "RON CYANIDE", font=FB(58*S), fill=P)
-d.text((tx, 330*S), "FEKALIA DIABŁA", font=FB(30*S), fill=B)
-if ver: d.text((tx, 376*S), "wersja " + ver, font=F('mono', 12*S), fill=P)   # pusta wersja = numer dopisuje program
-d.text((tx, 396*S), "underground od lat 90.  •  GNU GPL 3", font=F('mono', 10*S), fill=(130, 160, 215))
+# autor: maly, dyskretny podpis na dole
+if ver: d.text((tx, 356*S), "wersja " + ver, font=F('mono', 12*S), fill=P)   # pusta wersja = numer dopisuje program
+d.text((tx, 380*S), "underground od lat 90.  •  GNU GPL 3", font=F('mono', 10*S), fill=(130, 160, 215))
+d.text((tx, 398*S), "autor: Ron Cyanide / FEKALIA DIABŁA", font=F('mono', 9*S), fill=(96, 122, 170))
 # linie skanowania (monitor CRT)
 arr = np.asarray(res).astype(np.float32); arr[::4*S//2] *= 0.82; res = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 res = res.resize((W, H), Image.LANCZOS); res.save(out)

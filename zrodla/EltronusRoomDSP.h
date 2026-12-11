@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - poglos pomieszczenia dla automatu perkusyjnego (bez zaleznosci od JUCE; sama biblioteka standardowa).
+// ELTRONUS - poglos pomieszczenia dla automatu perkusyjnego (bez zaleznosci od JUCE; sama biblioteka standardowa).
 //
 // Trzy typy:
 //  0 POKOJ  - model fizyczny prostopadloscianu: metoda zrodel pozornych (Allen-Berkley) liczy wczesne odbicia z wymiarow, polozenia zrodla i

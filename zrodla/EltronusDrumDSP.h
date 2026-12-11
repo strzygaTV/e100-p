@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - silnik bebnow automatu perkusyjnego: syntezowane zestawy (modele bebnow i blach), warstwy glosnosci, round-robin,
+// ELTRONUS - silnik bebnow automatu perkusyjnego: syntezowane zestawy (modele bebnow i blach), warstwy glosnosci, round-robin,
 // glosy z duszeniem hi-hata, wbudowany poglos pomieszczenia.
 #pragma once
-#include "EltronRoomDSP.h"
+#include "EltronusRoomDSP.h"
 #include <vector>
 #include <array>
 #include <cstring>

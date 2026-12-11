@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - nowe wersje. TYLKO za zgoda uzytkownika (pytanie przy pierwszym uruchomieniu). Trzy poziomy zgody:
+// ELTRONUS - nowe wersje. TYLKO za zgoda uzytkownika (pytanie przy pierwszym uruchomieniu). Trzy poziomy zgody:
 //   0 = nic (program nie laczy sie z internetem), 1 = sprawdz i powiadom, 2 = sprawdz, pobierz i zainstaluj.
 // Program pobiera pliki wylacznie ze strony programu na GitHubie (staly adres, https) i niczego nie wysyla.
 // Paczka jest instalowana tylko wtedy, gdy jej suma SHA-256 zgadza sie z suma podana na stronie.
@@ -9,17 +9,17 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_cryptography/juce_cryptography.h>
-#include "EltronLang.h"
+#include "EltronusLang.h"
 
 namespace eltupd
 {
 using namespace juce;
-inline const char* versionUrl()  { return "https://raw.githubusercontent.com/strzygaTV/e100-p/main/wersja.txt"; }
-inline const char* downloadUrl() { return "https://github.com/strzygaTV/e100-p"; }
-inline const char* sumUrl()      { return "https://raw.githubusercontent.com/strzygaTV/e100-p/main/wersja_suma.txt"; }
-inline const char* zipUrl()      { return "https://raw.githubusercontent.com/strzygaTV/e100-p/main/NAPIERDALATOR_Eltron100.zip"; }
-inline const char* kTop()        { return "NAPIERDALATOR_Eltron100"; }                       // glowny folder w paczce
-inline const char* kExeInZip()   { return "Osobny program/NAPIERDALATOR Eltron 100.exe"; }
+inline const char* versionUrl()  { return "https://raw.githubusercontent.com/strzygaTV/eltronus/main/wersja.txt"; }
+inline const char* downloadUrl() { return "https://github.com/strzygaTV/eltronus"; }
+inline const char* sumUrl()      { return "https://raw.githubusercontent.com/strzygaTV/eltronus/main/suma_paczki.txt"; }
+inline const char* zipUrl()      { return "https://raw.githubusercontent.com/strzygaTV/eltronus/main/NAPIERDALATOR_Eltronus.zip"; }
+inline const char* kTop()        { return "NAPIERDALATOR_Eltronus"; }                       // glowny folder w paczce
+inline const char* kExeInZip()   { return "Osobny program/NAPIERDALATOR Eltronus.exe"; }
 inline const char* kVstInZip()   { return "Wtyczka VST3/NAPIERDALATOR.vst3/Contents/x86_64-win/NAPIERDALATOR.vst3"; }
 
 // "1.5.1" -> 10501; kazdy inny tekst (litery, za dlugi, zle liczby) -> -1
@@ -70,7 +70,7 @@ inline bool& startupDone() { static bool d = false; return d; }               //
 class Checker : private Thread
 {
 public:
-    Checker() : Thread ("Eltron wersja") {}
+    Checker() : Thread ("Wersja") {}
     ~Checker() override { cancel(); }
     void start (std::function<void (String)> cb) { cancel(); done = std::move (cb); token = std::make_shared<int> (0); startThread(); }
     void cancel() { token.reset(); signalThreadShouldExit(); { const ScopedLock sl (lock); if (web != nullptr) web->cancel(); } stopThread (8000); }
@@ -98,7 +98,7 @@ class Installer : private Thread
 {
 public:
     enum Result { failed, installed, needAdmin };
-    Installer() : Thread ("Eltron aktualizacja") {}
+    Installer() : Thread ("Aktualizacja") {}
     ~Installer() override { cancel(); }
     bool busy() const { return isThreadRunning(); }
     // self = plik dzialajacego programu (.exe) albo wtyczki (.vst3); cb (wynik, folder z rozpakowana paczka)

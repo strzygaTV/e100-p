@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - wyglad (skorka "Eltron 100", rysowana programowo).
+// ELTRONUS - wyglad (skorka "Eltronus", rysowana programowo).
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
-#include "EltronGfx.h"
-#include "EltronLang.h"
+#include "EltronusGfx.h"
+#include "EltronusLang.h"
 namespace eltskin
 {
 using namespace juce;
-static void drawEltronKnob (Graphics& g, float x, float y, float w, float h, float pos, float a0, float a1)
+static void drawEltronusKnob (Graphics& g, float x, float y, float w, float h, float pos, float a0, float a1)
 {
     const float r = jmin (w, h) * 0.5f - 7.0f, cx = x + w * 0.5f, cy = y + h * 0.5f;
     for (int k = 0; k <= 10; ++k)                                                                   // podzialka 0..10
@@ -25,7 +25,7 @@ static void drawEltronKnob (Graphics& g, float x, float y, float w, float h, flo
     const float a = a0 + pos * (a1 - a0), s = std::sin (a), c = -std::cos (a);
     g.setColour (Colour (0xfff7f4ea)); g.drawLine (cx + s * rc * 0.28f, cy + c * rc * 0.28f, cx + s * rc * 0.95f, cy + c * rc * 0.95f, 3.2f);
 }
-static void paintEltron (Graphics& g, juce::Rectangle<int> head, juce::Rectangle<int> cab, int cabType)
+static void paintEltronus (Graphics& g, juce::Rectangle<int> head, juce::Rectangle<int> cab, int cabType)
 {
     Random rnd (100); const auto hb = head.toFloat(), cb = cab.toFloat();
     // ---- head: korpus z czarnym przodem
@@ -41,7 +41,7 @@ static void paintEltron (Graphics& g, juce::Rectangle<int> head, juce::Rectangle
     { auto pl = juce::Rectangle<float> (hb.getX() + 30.0f, hb.getY() + 16.0f, 270.0f, 38.0f);
       g.setGradientFill (ColourGradient (Colour (0xffe9e9ec), 0, pl.getY(), Colour (0xff8f8f96), 0, pl.getBottom(), false)); g.fillRoundedRectangle (pl, 4.0f);
       g.setColour (Colour (0xff1a1a1c)); g.setFont (Font (FontOptions ("Impact", 27.0f, Font::plain))); g.drawFittedText ("NAPIERDALATOR", pl.toNearestInt().reduced (8, 0), Justification::centred, 1); g.setFont (Font (FontOptions (8.5f, Font::bold))); g.drawText ("TM", (int) pl.getRight() - 20, (int) pl.getY() + 2, 18, 10, Justification::centredRight);
-      g.setColour (Colour (0xffd8d4c8)); g.setFont (Font (FontOptions (11.0f, Font::bold))); g.drawText (String::fromUTF8 ("ELTRON 100  •  WZMACNIACZ GITAROWY"), (int) pl.getRight() + 14, (int) pl.getY() + 4, 300, 14, Justification::centredLeft);
+      g.setColour (Colour (0xffd8d4c8)); g.setFont (Font (FontOptions (11.0f, Font::bold))); g.drawText (String::fromUTF8 ("ELTRONUS  •  WZMACNIACZ GITAROWY"), (int) pl.getRight() + 14, (int) pl.getY() + 4, 300, 14, Justification::centredLeft);
       g.setColour (Colour (0xff8c8c92)); g.setFont (Font (FontOptions (10.0f))); g.drawText (String::fromUTF8 ("by Ron Cyanide / FEKALIA DIABŁA"), (int) pl.getRight() + 14, (int) pl.getY() + 20, 300, 14, Justification::centredLeft); }
     // lampka i wylacznik
     { const float lx = hb.getRight() - 72.0f, ly = hb.getY() + 28.0f;
@@ -85,15 +85,15 @@ static const char* kFacebookUrl = "https://www.facebook.com/share/1BoDjJRAUF/";
 static const char* kGreetings = "Specjalne pozdrowienia dla: Kurczak Niszczyciel, Death Reich, Imprecation, Saligia, Torment Christ, Innocent Cry, Xedryles, Beerhead. Salut!";
 static const char* kRightsShort = "© Ron Cyanide / FEKALIA DIABŁA. Licencja GNU GPL 3, otwarty kod.";
 static const char* kRightsFull =
-    "NAPIERDALATOR™ – Eltron 100\n"
+    "NAPIERDALATOR™ – Eltronus\n"
     "Autor: Ron Cyanide / FEKALIA DIABŁA\n\n"
     "© Ron Cyanide / FEKALIA DIABŁA.\n"
     "Program jest bezpłatny i ma otwarty kod: wolno go używać, kopiować, zmieniać i rozdawać dalej na warunkach licencji GNU GPL w wersji 3 (pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt w paczce). Bez żadnej gwarancji.\n\n"
     "Warunki autora, które obowiązują każdego:\n"
     "1. Autor (Ron Cyanide / FEKALIA DIABŁA) i link poniżej muszą zostać w kodzie, w opisie i w tym oknie. Nie wolno ich usuwać.\n"
     "2. Zmieniona wersja musi być wyraźnie oznaczona jako zmieniona: kto i kiedy.\n"
-    "3. Nazwa i znak towarowy NAPIERDALATOR™ nie są objęte licencją. Zmienioną wersję trzeba wydać pod inną nazwą.\n\n"
-    "Kod źródłowy: https://github.com/strzygaTV/e100-p\n\n"
+    "3. NAPIERDALATOR™ jest znakiem towarowym autora (Ron Cyanide / FEKALIA DIABŁA) i pozostaje jego własnością, sam i w każdej nazwie programu, także „NAPIERDALATOR™ Eltronus”. Nazwa i znak nie są objęte licencją. Zmienioną wersję trzeba wydać pod inną nazwą.\n\n"
+    "Kod źródłowy: https://github.com/strzygaTV/eltronus\n\n"
     "Program i wtyczka będą dalej rozwijane.\n"
     "Podoba się? Zaobserwuj FEKALIA DIABŁA na Facebooku – to najlepsze podziękowanie:\n"
     "https://www.facebook.com/share/1BoDjJRAUF/\n\n"
@@ -122,7 +122,7 @@ static void drawDedication (Graphics& g, juce::Rectangle<int> r)
 // ---- grafika realistyczna (render): tlo calego okna 800x836 + galka
 static Image bgImage() { return ImageCache::getFromMemory (eltgfx::bgJpg, eltgfx::bgJpgSize); }
 static Image knobImage() { return ImageCache::getFromMemory (eltgfx::knobPng, eltgfx::knobPngSize); }
-// ---- skorka NOWOCZESNA: plaska, ciemna, rysowana kodem (uklad taki sam jak w skorce Eltron: glowa, kolumna, panel, stopka)
+// ---- skorka NOWOCZESNA: plaska, ciemna, rysowana kodem (uklad taki sam jak w skorce Eltronus: glowa, kolumna, panel, stopka)
 static const Colour kModAccent (0xffe8301f);
 static void modPanel (Graphics& g, juce::Rectangle<float> r, bool accent)
 {
@@ -142,12 +142,12 @@ static void paintModernBackground (Graphics& g, juce::Rectangle<int> area)
     // naglowek glowy: nazwa + model
     g.setColour (Colour (0xfff4f4f6)); g.setFont (Font (FontOptions (30.0f, Font::bold))); g.drawText ("NAPIERDALATOR", 42, 122, 300, 36, Justification::centredLeft);
     { const Font nf (FontOptions (30.0f, Font::bold)); const int tw = GlyphArrangement::getStringWidthInt (nf, "NAPIERDALATOR"); g.setFont (Font (FontOptions (10.0f, Font::bold))); g.drawText ("TM", 42 + tw + 2, 124, 20, 12, Justification::centredLeft); }
-    g.setColour (kModAccent); g.setFont (Font (FontOptions (20.0f, Font::bold))); g.drawText ("ELTRON 100", 308, 128, 150, 28, Justification::centredLeft);
+    g.setColour (kModAccent); g.setFont (Font (FontOptions (20.0f, Font::bold))); g.drawText ("ELTRONUS", 308, 128, 150, 28, Justification::centredLeft);
     g.setColour (Colour (0xff8e919c)); g.setFont (Font (FontOptions (10.5f, Font::bold))); g.drawText (eltlang::tr ("WZMACNIACZ GITAROWY") + "  •  BY RON CYANIDE / FEKALIA DIABLA", 44, 158, 420, 14, Justification::centredLeft);
     g.setColour (Colour (0xff2a2c34)); g.fillRect (40.0f, 180.0f, 720.0f, 1.0f);
     // maskownica kolumny
     const juce::Rectangle<float> gr (68, 408, 236, 322); g.setColour (Colour (0xff0e0f12)); g.fillRoundedRectangle (gr.expanded (10.0f), 10.0f); g.setColour (Colour (0xff2a2c34)); g.drawRoundedRectangle (gr.expanded (10.0f), 10.0f, 1.0f);
-    g.setColour (Colour (0xff8e919c)); g.setFont (Font (FontOptions (11.0f, Font::bold))); g.drawText ("ELTRON 100", 36, 366, 200, 16, Justification::centredLeft);
+    g.setColour (Colour (0xff8e919c)); g.setFont (Font (FontOptions (11.0f, Font::bold))); g.drawText ("ELTRONUS", 36, 366, 200, 16, Justification::centredLeft);
 }
 static void drawKnobModern (Graphics& g, float x, float y, float w, float h, float pos, float a0, float a1)
 {

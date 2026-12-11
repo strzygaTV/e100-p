@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// NAPIERDALATOR: automatyczne otwieranie karty dzwiekowej z zapasowymi ustawieniami (wspolne dla programu i osobnego programu Eltron 100).
+// NAPIERDALATOR: automatyczne otwieranie karty dzwiekowej z zapasowymi ustawieniami (wspolne dla programu i osobnego programu Eltronus).
 // Probuje kolejnych typow sterownika, czestotliwosci i buforow, az karta sie otworzy; gdy nic nie dziala, przywraca poprzednie ustawienia
 // i oddaje prawdziwy tekst bledu. (c) Ron Cyanide / FEKALIA DIABLA. Licencja: GNU GPL v3 + warunki dodatkowe (LICENSE, LICENCJA_WARUNKI_DODATKOWE.txt).
 #pragma once
 #include <juce_audio_devices/juce_audio_devices.h>
-#include "EltronLang.h"
+#include "EltronusLang.h"
 
-// Dziennik osobnego programu: <AppData>/NAPIERDALATOR Eltron 100/dziennik.txt. Zapisuje, ktora karte i ustawienie program probowal otworzyc,
+// Dziennik osobnego programu: <AppData>/NAPIERDALATOR Eltronus/dziennik.txt. Zapisuje, ktora karte i ustawienie program probowal otworzyc,
 // zeby po awarii bylo widac, na czym padl. Znacznik "uruchamianie" zostaje na dysku, gdy program zamknal sie w trakcie otwierania karty.
 namespace eltlog
 {
 using namespace juce;
-inline File dir() { auto d = File::getSpecialLocation (File::userApplicationDataDirectory).getChildFile ("NAPIERDALATOR Eltron 100"); d.createDirectory(); return d; }
+inline File dir() { auto d = eltlang::dataDir(); return d; }
 inline File file() { return dir().getChildFile ("dziennik.txt"); }
 inline File marker() { return dir().getChildFile ("uruchamianie.znacznik"); }
 inline bool& enabled() { static bool e = false; return e; }
@@ -62,14 +62,14 @@ inline Report makeReport (const String& what, const String& details)
 {
     Report r; const String firstLines = details.upToFirstOccurrenceOf ("\n", false, false) + details.fromFirstOccurrenceOf ("\n", false, false).substring (0, 300);
     r.code = "E100-" + String::toHexString ((int) ((what + firstLines).hashCode() & 0x7fffffff)).paddedLeft ('0', 8).toUpperCase();
-    r.text << "Kod: " << r.code << "\nProgram: NAPIERDALATOR Eltron 100 " << versionText() << "\nSystem: " << SystemStats::getOperatingSystemName() << (SystemStats::isOperatingSystem64Bit() ? " 64-bit" : "")
+    r.text << "Kod: " << r.code << "\nProgram: NAPIERDALATOR Eltronus " << versionText() << "\nSystem: " << SystemStats::getOperatingSystemName() << (SystemStats::isOperatingSystem64Bit() ? " 64-bit" : "")
            << "\nCo sie stalo: " << what << "\n\n" << stripPaths (details).substring (0, 2600);
     return r;
 }
 inline String issueUrl (const Report& r)
 {
     const String body = "(Mozesz dopisac, co robiles, gdy program sie zamknal.)\n\n```\n" + r.text.substring (0, 1700) + "\n```";
-    return "https://github.com/strzygaTV/e100-p/issues/new?title=" + URL::addEscapeChars ("Blad " + r.code, true) + "&body=" + URL::addEscapeChars (body, true);
+    return "https://github.com/strzygaTV/eltronus/issues/new?title=" + URL::addEscapeChars ("Blad " + r.code, true) + "&body=" + URL::addEscapeChars (body, true);
 }
 inline String logTail (int maxChars = 1800) { const String all = file().loadFileAsString(); return all.substring (jmax (0, all.length() - maxChars)); }
 }

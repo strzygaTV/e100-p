@@ -1,4 +1,4 @@
-# Fotorealistyczne tlo wzmacniacza NAPIERDALATOR (Eltron 100) - render proceduralny (numpy + PIL), skala 2x.
+# Fotorealistyczne tlo wzmacniacza NAPIERDALATOR (Eltronus) - render proceduralny (numpy + PIL), skala 2x.
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys, os
@@ -141,7 +141,7 @@ def text_mask(txt, font, size, x, y, anchor='lm', spacing=0):
     else:
         d.text((x * S, y * S), txt, fill=255, font=f, anchor=anchor)
     return np.asarray(m, np.float32) / 255.0
-# ====================== WZMACNIACZ I KOLUMNA wzorowane na prawdziwym Eltronie 100 (czarny panel) ======================
+# ====================== WZMACNIACZ I KOLUMNA wzorowane na prawdziwym Eltronusie (czarny panel) ======================
 ALLURA = FONTS + '/Allura-Regular.ttf'; RIGHT = FONTS + '/Righteous-Regular.ttf'
 SANSBI = '/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf'
 WHITE = np.array([0.90, 0.89, 0.85])
@@ -197,7 +197,7 @@ nm = text_mask('NAPIERDALATOR', BEBAS, 43, PX + 14, HY + 46, 'lm', spacing=1.5)
 print('napier w', (np.where(nm.max(0) > 0.5)[0].max()) / S)
 silk = np.maximum(silk, nm)
 EX = 318
-el = text_mask('eltron 100', RIGHT, 31, EX, HY + 37, 'lm'); print('eltron w', (np.where(el.max(0) > 0.5)[0].max()) / S)
+el = text_mask('eltronus', RIGHT, 31, EX, HY + 37, 'lm'); print('eltronus w', (np.where(el.max(0) > 0.5)[0].max()) / S)
 silk = np.maximum(silk, el)
 silk = np.maximum(silk, 0.85 * text_mask('WZMACNIACZ GITAROWY  •  BY RON CYANIDE / FEKALIA DIABŁA', SANSB, 6.6, EX + 2, HY + 61, 'lm'))
 # znak UNITROS ELTRUS (wlasny, uproszczony emblemat: kwadrat z litera U i paskami)
@@ -257,7 +257,7 @@ for i, lit in enumerate([True, False]):
         gl = np.exp(-(((xx - (sx + sw / 2) * S) / (26 * S)) ** 2 + ((yy - (sy + sh_ / 2) * S) / (30 * S)) ** 2)) * 0.22 * (1 - mk)
         img += gl[..., None] * np.array([1.0, 0.15, 0.05])
 
-# ---------- KOLUMNA Eltron 100 (20,352,300,400): widok z lekkim skosem, srebrna tabliczka, tkanina z iskierkami ----------
+# ---------- KOLUMNA Eltronus (20,352,300,400): widok z lekkim skosem, srebrna tabliczka, tkanina z iskierkami ----------
 CX, CY, CW, CH = 20, 352, 300, 400
 FX = CX + 36; FW = CX + CW - 4 - FX
 dF = box(FX, CY, FW, CH, 3); mF = (dF < 0).astype(np.float32)
@@ -291,12 +291,11 @@ alu = alu * (1.10 - 0.25 * (yy - TYb * S) / (THb * S))[..., None]
 alu += (0.10 * np.exp(-((xx - (TXb + TWb * 0.3) * S + (yy - TYb * S) * 0.8) / (30 * S)) ** 2))[..., None]
 img = drop_shadow(img, mT, 0, 1 * S, 1.5 * S, 0.5)
 img = composite(img, alu, fblur(mT, 0.5))
-bt = znak(np.zeros((H, W), np.float32), TXb + 8, TYb + 8, 22)
+bt = znak(np.zeros((H, W), np.float32), TXb + 7, TYb + 11, 17)
 img = composite(img, np.array([0.03, 0.03, 0.035]), bt * 0.95)
 RED = np.array([0.46, 0.13, 0.10])
-sm = text_mask('Eltron', ALLURA, 39, TXb + 92, TYb + THb / 2 + 1, 'lm')
+sm = text_mask('Eltronus', ALLURA, 38, TXb + 104, TYb + THb / 2 + 1, 'lm')
 sm = np.maximum(sm, fblur(sm, 0.5 * S) * 1.6)                                   # pogrubienie kreski
-sm = np.maximum(sm, text_mask('100', SANSBI, 22, TXb + TWb - 9, TYb + THb / 2 + 2, 'rm'))
 print('script w', np.where(sm.max(0) > 0.5)[0].min() / S, np.where(sm.max(0) > 0.5)[0].max() / S)
 img = composite(img, RED, np.clip(sm, 0, 1) * 0.95)
 # tkanina maskownicy: grafitowa, z jasnymi iskierkami
@@ -362,10 +361,10 @@ for (cx, cy) in [(BX + 9, BY + BH / 2), (BX + BW - 9, BY + BH / 2)]:
     img = screw(img, cx, cy, 4.5)
 
 out = np.clip(img, 0, 1) ** (1 / 1.0)
-Image.fromarray((out * 255).astype(np.uint8)).save(OUT + '/eltron_bg.jpg', quality=90, optimize=True)
-Image.fromarray((out * 255).astype(np.uint8)).resize((800, 836), Image.LANCZOS).save(OUT + '/eltron_bg_preview.png')
+Image.fromarray((out * 255).astype(np.uint8)).save(OUT + '/eltronus_bg.jpg', quality=90, optimize=True)
+Image.fromarray((out * 255).astype(np.uint8)).resize((800, 836), Image.LANCZOS).save(OUT + '/eltronus_bg_preview.png')
 
-# ---------- GALKA: biala czapka na czarnym kolnierzu (jak w Eltronie); wskaznik rysuje program ----------
+# ---------- GALKA: biala czapka na czarnym kolnierzu (jak w Eltronusie); wskaznik rysuje program ----------
 K = 200
 ky, kx = np.mgrid[0:K, 0:K].astype(np.float32); c = K / 2 - 0.5
 r = np.sqrt((kx - c) ** 2 + (ky - c) ** 2); ang = np.arctan2(ky - c, kx - c)
@@ -392,6 +391,6 @@ shi = np.roll(np.roll(sh, 7, 0), 4, 1); shi = fblur(shi, 6) * 0.75
 outk = np.zeros((K, K, 4), np.float32)
 outk[..., 3] = np.clip(shi + alpha * (1 - shi), 0, 1)
 outk[..., :3] = (np.clip(col, 0, 1) * alpha[..., None]) / np.maximum(outk[..., 3:4], 1e-4)
-Image.fromarray((np.clip(outk, 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT + '/eltron_knob.png', optimize=True)
-print('ok', os.path.getsize(OUT + '/eltron_bg.jpg'), os.path.getsize(OUT + '/eltron_knob.png'))
+Image.fromarray((np.clip(outk, 0, 1) * 255).astype(np.uint8), 'RGBA').save(OUT + '/eltronus_knob.png', optimize=True)
+print('ok', os.path.getsize(OUT + '/eltronus_bg.jpg'), os.path.getsize(OUT + '/eltronus_knob.png'))
 

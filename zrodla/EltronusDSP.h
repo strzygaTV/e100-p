@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// ELTRON 100 - silnik dzwieku (wzmacniacz + kolumna z mikrofonami).
+// ELTRONUS - silnik dzwieku (wzmacniacz + kolumna z mikrofonami).
 // Przedwzmacniacz, stos tonow i stopien mocy ; kolumna jest liczona jako odpowiedz impulsowa
 // (IR) z modelu: glosniki + obudowa + mikrofon (typ, pozycja, odleglosc), mieszanie dwoch mikrofonow, rezonans, low/high cut.
 #pragma once
@@ -11,7 +11,7 @@
 #include <vector>
 #include <atomic>
 
-#include "EltronFx.h"
+#include "EltronusFx.h"
 namespace elt
 {
 using namespace juce;
@@ -60,7 +60,7 @@ static const AmpModel kAmpModels[kNumModels] = {
     { "High gain",           3, 13.0f, 0.80f, -1.0f, 600.0f, true  },
     { "Brutal Death",        4, 20.0f, 0.75f, -3.0f, 500.0f, true  },
     { "Buzzsaw (szwedzka piła)", 3, 18.0f, 0.70f, -4.0f, 650.0f, false },
-    { "Eltron 100 (Unitros, tranzystorowy)", 1, 2.5f, 1.00f, 1.0f, 1500.0f, false },
+    { "Eltronus (Unitros, tranzystorowy)", 1, 2.5f, 1.00f, 1.0f, 1500.0f, false },
     { "NOKAUT (death, ciasny i mięsisty)", 3, 16.0f, 0.78f, -1.5f, 750.0f, true } };
 
 //==============================================================================
@@ -77,7 +77,7 @@ static const std::vector<CabDef>& cabDefs()
         { "Kolumna 1x12 (vintage)", 1, 200.0, { { fHP, 110, 0, .707 }, { fPk, 200, 3, 1.0 }, { fPk, 1200, -2, 1.0 }, { fPk, 3500, 3, 1.2 }, { fLP, 5000, 0, .707 }, { fLP, 5000, 0, .707 } } },
         { "Bez kolumny", 0, 100.0, {} },
         { "Własna IR (plik WAV)", 0, 100.0, {} },
-        { "Eltron 60 / Tonsil (estradowa, PRL)", 1, 110.0, { { fHP, 70, 0, .707 }, { fPk, 110, 3, 1.0 }, { fPk, 750, 2, 0.9 }, { fPk, 2600, 3, 1.2 }, { fPk, 7500, 2, 1.5 }, { fLP, 11000, 0, .707 } } },
+        { "Eltronus 60 / Tonsil (estradowa, PRL)", 1, 110.0, { { fHP, 70, 0, .707 }, { fPk, 110, 3, 1.0 }, { fPk, 750, 2, 0.9 }, { fPk, 2600, 3, 1.2 }, { fPk, 7500, 2, 1.5 }, { fLP, 11000, 0, .707 } } },
         { "Kolumna 4x12 ciepła (klasyczny rock, 25 W)", 4, 100.0, { { fHP, 80, 0, .707 }, { fPk, 100, 3, 1.0 }, { fPk, 400, -1, 1.0 }, { fPk, 2000, 2, 1.2 }, { fLP, 4800, 0, .707 }, { fLP, 4800, 0, .707 } } },
         { "Kolumna 4x12 surowa (szeroka, jasna)", 4, 90.0, { { fHP, 70, 0, .707 }, { fPk, 90, 3.5, 1.0 }, { fPk, 500, -3, 1.0 }, { fPk, 3200, 3, 1.2 }, { fPk, 5500, 2, 1.4 }, { fLP, 7500, 0, .707 } } },
         // --- nowe: death metal ---

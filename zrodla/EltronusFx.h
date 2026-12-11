@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// NAPIERDALATOR - Eltron 100: efekty pedalboardu (kostki przed i za wzmacniaczem) + limiter na koncu toru.
+// NAPIERDALATOR - Eltronus: efekty pedalboardu (kostki przed i za wzmacniaczem) + limiter na koncu toru.
 // Przed wzmacniaczem: kompresor, overdrive, "szwedzka pila". Za wzmacniaczem: chorus, delay, poglos, limiter.
 // Wszystko domyslnie wylaczone = brzmienie bez zmian. (c) Ron Cyanide / FEKALIA DIABLA. Licencja: GNU GPL v3 + warunki dodatkowe (LICENSE, LICENCJA_WARUNKI_DODATKOWE.txt).
 #pragma once

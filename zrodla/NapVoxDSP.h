@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
 // NAPIERDALATOR Vox - efekt wokalowy: bramka szumow, HARMONIZER (przesuw wysokosci, glosy + podoktawa do growlu), VOCODER (nosna: pila/szum,
 // sledzi wysokosc glosu albo stala nuta/akord), GLOWA (zestawy przesterowan pod wokal) i PACZKA (filtry-glosniki: 4x12, megafon, telefon, radio...).
@@ -92,7 +92,7 @@ static const Preset kPresets[] = {
  { "Harmonijka / mikrofon bullet (blues)", { -55, 150, 0, 1.0f, 0.0f, 0, 0.0f, 0, 0.0f, 0.3f, 40, 0, 0, 0, 45, 0, 0, 0.3f, 0, 1, 30, 0.3f, 2, 4.0f, 1, 1, 0, 7, 0.5f, 1.0f, -13, 0, 0.0, 0.0, 0, 750, 0.0 } },
  { "Wokal punk (crunch + 2x12)", { -55, 150, 0, 1.0f, 0.0f, 0, 0.0f, 0, 0.0f, 0.3f, 40, 0, 0, 0, 45, 0, 0, 0.3f, 0, 1, 30, 0.3f, 2, 4.5f, 1, 1, 2, 2, 0.5f, 1.0f, -12, 0, 0.0, 0.45, 0, 1500, 0.3 } },
  { "Głowa hi-gain + 4x12 (wokal ekstremalny)", { -52, 120, 0, 1.0f, 0.0f, 0, 0.0f, 0, 0.0f, 0.3f, 40, 0, 0, 0, 45, 0, 0, 0.3f, 0, 1, 30, 0.3f, 3, 7.5f, 3, -3, -2, 1, 0.5f, 1.0f, -14.5, 0, 0.0, 0.45, 0, 1500, 0.3 } },
- { "Głowa tranzystorowa (styl Eltron) + 1x12", { -55, 150, 0, 1.0f, 0.0f, 0, 0.0f, 0, 0.0f, 0.3f, 40, 0, 0, 0, 45, 0, 0, 0.3f, 0, 1, 30, 0.3f, 5, 5.5f, 5, 0, 1, 3, 0.5f, 1.0f, -17, 0, 0.0, 0.45, 0, 1500, 0.3 } },
+ { "Głowa tranzystorowa (styl Eltronus) + 1x12", { -55, 150, 0, 1.0f, 0.0f, 0, 0.0f, 0, 0.0f, 0.3f, 40, 0, 0, 0, 45, 0, 0, 0.3f, 0, 1, 30, 0.3f, 5, 5.5f, 5, 0, 1, 3, 0.5f, 1.0f, -17, 0, 0.0, 0.45, 0, 1500, 0.3 } },
  { "Sucho (wyłączony)", { -55, 150, 0, 1.0f, 0.0f, 0, 0.0f, 0, 0.0f, 0.3f, 40, 0, 0, 0, 45, 0, 0, 0.3f, 0, 1, 30, 0.3f, 0, 0.0f, 0, 0, 0, 0, 0.5f, 0.0f, 0, 0, 0.0, 0.0, 0, 750, 0.0 } },
 };
 static const int kNumPresets = (int) (sizeof (kPresets) / sizeof (kPresets[0]));

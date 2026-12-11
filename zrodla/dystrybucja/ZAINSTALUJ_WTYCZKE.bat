@@ -1,16 +1,16 @@
 @echo off
 chcp 65001 >nul
-title NAPIERDALATOR - Eltron 100 - instalacja wtyczki VST3
+title NAPIERDALATOR - Eltronus - instalacja wtyczki VST3
 cd /d "%~dp0"
 net session >nul 2>&1
 if errorlevel 1 (
     echo Potrzebna zgoda administratora - za chwile Windows o nia zapyta...
-    set "ELTRON_SELF=%~f0"
-    powershell -NoProfile -Command "Start-Process -FilePath $env:ELTRON_SELF -Verb RunAs"
+    set "ELTRONUS_SELF=%~f0"
+    powershell -NoProfile -Command "Start-Process -FilePath $env:ELTRONUS_SELF -Verb RunAs"
     exit /b
 )
 echo.
-echo ===== NAPIERDALATOR - Eltron 100 =====
+echo ===== NAPIERDALATOR - Eltronus =====
 echo by Ron Cyanide / FEKALIA DIABLA
 echo.
 if not exist "Wtyczka VST3\NAPIERDALATOR.vst3" goto brak

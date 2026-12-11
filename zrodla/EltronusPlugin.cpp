@@ -1,31 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
+// NAPIERDALATOR(TM) - Eltronus. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
-// NAPIERDALATOR (Eltron 100) by Ron Cyanide / FEKALIA DIABŁA - wtyczka VST3 i osobny program (standalone).
+// NAPIERDALATOR (Eltronus) by Ron Cyanide / FEKALIA DIABŁA - wtyczka VST3 i osobny program (standalone).
 // Wzmacniacz gitarowy (7 modeli) + kolumna z symulacja mikrofonow. Autor: Ron Cyanide / FEKALIA DIABLA.
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_gui_basics/juce_gui_basics.h>
-#include "EltronDSP.h"
-#include "EltronPresets.h"
-#include "EltronSkin.h"
-#include "EltronEQ.h"
-#include "EltronTuner.h"
-#include "EltronBass.h"
-#include "EltronGate.h"
-#include "EltronPedals.h"
-#include "EltronAudioFix.h"
-#include "EltronDrums.h"
-#include "EltronDrumUI.h"
-#include "EltronSplash.h"
-#include "EltronUpdate.h"
+#include "EltronusDSP.h"
+#include "EltronusPresets.h"
+#include "EltronusSkin.h"
+#include "EltronusEQ.h"
+#include "EltronusTuner.h"
+#include "EltronusBass.h"
+#include "EltronusGate.h"
+#include "EltronusPedals.h"
+#include "EltronusAudioFix.h"
+#include "EltronusDrums.h"
+#include "EltronusDrumUI.h"
+#include "EltronusSplash.h"
+#include "EltronusUpdate.h"
 #if JucePlugin_Build_Standalone
  #include <juce_audio_utils/juce_audio_utils.h>
  #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 #endif
 using namespace juce;
-#ifndef ELTRON_VERSION
- #define ELTRON_VERSION "1.5.3"
+#ifndef ELTRONUS_VERSION
+ #define ELTRONUS_VERSION "1.6.0"
 #endif
 
 static StringArray namesOf (const char* const* arr, int n) { StringArray s; for (int i = 0; i < n; ++i) s.add (eltlang::tr (arr[i])); return s; }
@@ -47,10 +47,10 @@ static StringArray bassCabNames() { StringArray s; for (auto& c : nb::kCabs) s.a
 static const char* kCabKnobLabels[6] = { "MIKS MIKR.", "POZYCJA", "ODLEGŁOŚĆ", "REZONANS", "LOW CUT", "HIGH CUT" };
 
 //==============================================================================
-// Wlasne presety: plik <AppData>/NAPIERDALATOR Eltron 100/presety.xml
+// Wlasne presety: plik <AppData>/NAPIERDALATOR Eltronus/presety.xml
 struct UserPresets
 {
-    static File file() { auto d = File::getSpecialLocation (File::userApplicationDataDirectory).getChildFile ("NAPIERDALATOR Eltron 100"); d.createDirectory(); return d.getChildFile ("presety.xml"); }
+    static File file() { auto d = eltlang::dataDir(); return d.getChildFile ("presety.xml"); }
     static std::unique_ptr<XmlElement> all() { auto x = parseXML (file()); if (x == nullptr || ! x->hasTagName ("PRESETY")) x.reset (new XmlElement ("PRESETY")); return x; }
     static StringArray names() { StringArray n; auto x = all(); for (auto* p : x->getChildIterator()) n.add (p->getStringAttribute ("pname")); return n; }
     static std::unique_ptr<XmlElement> get (const String& name) { auto x = all(); for (auto* p : x->getChildIterator()) if (p->getStringAttribute ("pname") == name && p->getNumChildElements() > 0) return std::make_unique<XmlElement> (*p->getChildElement (0)); return {}; }
@@ -64,14 +64,14 @@ struct UserPresets
 };
 
 //==============================================================================
-class EltronProcessor : public AudioProcessor, private Timer
+class EltronusProcessor : public AudioProcessor, private Timer
 {
 public:
     AudioProcessorValueTreeState apvts; elt::Engine engine; eltdrums::Machine drums; eltbass::Chain bass; String irPath; int currentProgram = elt::kNumClassicPresets;
 
-    EltronProcessor()
+    EltronusProcessor()
         : AudioProcessor (BusesProperties().withInput ("In", AudioChannelSet::stereo(), true).withOutput ("Out", AudioChannelSet::stereo(), true)),
-          apvts (*this, nullptr, "ELTRON", layout())
+          apvts (*this, nullptr, "ELTRONUS", layout())
     {
         for (int i = 0; i < 8; ++i) knob[i] = apvts.getRawParameterValue (kKnobIds[i]);
         for (int i = 0; i < 6; ++i) cabKnob[i] = apvts.getRawParameterValue (kCabKnobIds[i]);
@@ -81,8 +81,8 @@ public:
         bassMode = apvts.getRawParameterValue ("bassMode"); bHead = apvts.getRawParameterValue ("bHead"); bCab = apvts.getRawParameterValue ("bCab");
         if (wrapperType == wrapperType_Standalone)                                // osobny program: dziennik + tryb bezpieczny po awarii przy otwieraniu karty
         {
-            eltlog::enabled() = true; eltlog::versionText() = ELTRON_VERSION; SystemStats::setApplicationCrashHandler (eltlog::crashHandler);
-            eltlog::add (String ("==== START " ELTRON_VERSION) +
+            eltlog::enabled() = true; eltlog::versionText() = ELTRONUS_VERSION; SystemStats::setApplicationCrashHandler (eltlog::crashHandler);
+            eltlog::add (String ("==== START " ELTRONUS_VERSION) +
                #if JUCE_ASIO
                 " [ASIO]"
                #else
@@ -110,7 +110,7 @@ public:
         startTimerHz (20);
     }
     bool isBass() const { return bassMode->load() > 0.5f; }
-    ~EltronProcessor() override { stopTimer(); if (wrapperType == wrapperType_Standalone) { eltlog::add ("koniec pracy (zamkniecie programu)"); eltlog::disarm(); } }
+    ~EltronusProcessor() override { stopTimer(); if (wrapperType == wrapperType_Standalone) { eltlog::add ("koniec pracy (zamkniecie programu)"); eltlog::disarm(); } }
 
     static AudioProcessorValueTreeState::ParameterLayout layout()
     {
@@ -297,10 +297,10 @@ private:
 //==============================================================================
 struct FnCb : ModalComponentManager::Callback { std::function<void (int)> fn; explicit FnCb (std::function<void (int)> f) : fn (std::move (f)) {} void modalStateFinished (int r) override { if (fn) fn (r); } };
 
-class EltronEditor : public AudioProcessorEditor, private Timer
+class EltronusEditor : public AudioProcessorEditor, private Timer
 {
 public:
-    explicit EltronEditor (EltronProcessor& p) : AudioProcessorEditor (p), proc (p)
+    explicit EltronusEditor (EltronusProcessor& p) : AudioProcessorEditor (p), proc (p)
     {
         eltlang::loadedRef() = false; eltlang::load(); chosenLang = eltlang::lang();        // jezyk wybrany w menu obowiazuje od otwarcia okna
         setLookAndFeel (&laf);
@@ -361,7 +361,7 @@ public:
         fbLink.setTooltip (eltlang::tr ("Podoba się? Zaobserwuj FEKALIA DIABŁA na Facebooku – to najlepsze podziękowanie!"));
         fbLink.setFont (Font (FontOptions (13.0f, Font::bold)), false, Justification::centred); fbLink.setColour (HyperlinkButton::textColourId, Colour (0xff6fa8ff));
         aboutBtn.setButtonText (eltlang::tr ("O wtyczce / prawa"));
-        aboutBtn.onClick = [this] { eltsplash::AboutPanel::show (String::fromUTF8 ("NAPIERDALATOR™ – Eltron 100 (" ELTRON_VERSION ")"), eltlang::tr ("Wersja ") + ELTRON_VERSION + eltlang::tr (" – wersja stabilna.\n\n") + eltlang::tr (eltskin::kRightsFull) +
+        aboutBtn.onClick = [this] { eltsplash::AboutPanel::show (String::fromUTF8 ("NAPIERDALATOR™ – Eltronus (" ELTRONUS_VERSION ")"), eltlang::tr ("Wersja ") + ELTRONUS_VERSION + eltlang::tr (" – wersja stabilna.\n\n") + eltlang::tr (eltskin::kRightsFull) +
             "\n\n" + eltlang::tr (eltskin::kDedication) + "\n" + eltlang::tr (eltskin::kGreetings), eltlang::tr ("RON CYANIDE\nautor programu"), this); };
         for (auto* c : std::initializer_list<Component*> { &prevBtn, &nextBtn, &saveBtn, &delBtn, &irBtn, &fbLink, &aboutBtn }) addAndMakeVisible (c);
         refreshPresets(); presetBox.setSelectedId (proc.getCurrentProgram() + 1, dontSendNotification);
@@ -421,16 +421,16 @@ public:
         {
             PopupMenu m; m.setLookAndFeel (&laf);
             m.addItem (1, String::fromUTF8 ("Polski"), true, chosenLang == eltlang::langPl); m.addItem (2, "English", true, chosenLang == eltlang::langEn); m.addSeparator();
-            m.addItem (3, eltlang::tr ("Wygląd: Eltron 100 (jak prawdziwy)"), true, eltlang::skin() == eltlang::skinEltron); m.addItem (4, eltlang::tr ("Wygląd: nowoczesny"), true, eltlang::skin() == eltlang::skinModern);
+            m.addItem (3, eltlang::tr ("Wygląd: Eltronus (jak prawdziwy)"), true, eltlang::skin() == eltlang::skinEltronus); m.addItem (4, eltlang::tr ("Wygląd: nowoczesny"), true, eltlang::skin() == eltlang::skinModern);
             m.addSeparator(); m.addItem (5, eltlang::tr ("Sprawdzaj przy starcie, czy jest nowa wersja (internet)"), true, eltupd::consent() >= 1); m.addItem (7, eltlang::tr ("Instaluj nowe wersje automatycznie"), true, eltupd::consent() == 2); m.addItem (6, eltlang::tr ("Sprawdź teraz, czy jest nowa wersja"));
-            Component::SafePointer<EltronEditor> safe (this);
+            Component::SafePointer<EltronusEditor> safe (this);
             m.showMenuAsync (PopupMenu::Options().withTargetComponent (&optBtn), [safe] (int r)
             {
                 if (safe == nullptr || r == 0) return;
                 if (r == 5) { eltupd::setConsent (eltupd::consent() >= 1 ? 0 : 1); return; }
                 if (r == 7) { eltupd::setConsent (eltupd::consent() == 2 ? 1 : 2); return; }
                 if (r == 6) { safe->checkUpdate (true); return; }
-                if (r == 3 || r == 4) { eltlang::skinRef() = r == 4 ? eltlang::skinModern : eltlang::skinEltron; eltlang::save(); safe->repaint(); return; }
+                if (r == 3 || r == 4) { eltlang::skinRef() = r == 4 ? eltlang::skinModern : eltlang::skinEltronus; eltlang::save(); safe->repaint(); return; }
                 const int nl = r == 2 ? eltlang::langEn : eltlang::langPl; if (nl == safe->chosenLang) return;
                 safe->chosenLang = nl; { XmlElement x ("USTAWIENIA"); x.setAttribute ("lang", nl); x.setAttribute ("skin", eltlang::skin()); x.writeTo (eltlang::settingsFile()); }      // obowiazuje od nastepnego otwarcia
                 AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, "NAPIERDALATOR",
@@ -447,7 +447,7 @@ public:
             audioBtn.onClick = [this]
             {
                 PopupMenu m; m.addItem (1, eltlang::tr ("Ustaw kartę automatycznie (najmniejsze opóźnienie)")); m.addItem (2, eltlang::tr ("Ustawienia dźwięku ręcznie…")); m.addSeparator(); m.addItem (3, eltlang::tr ("Pokaż dziennik błędów (plik)")); m.addItem (4, eltlang::tr ("Zgłoś błąd autorowi…"));
-                Component::SafePointer<EltronEditor> safe (this);
+                Component::SafePointer<EltronusEditor> safe (this);
                 m.showMenuAsync (PopupMenu::Options().withTargetComponent (&audioBtn), [safe] (int r)
                 {
                     auto* h = StandalonePluginHolder::getInstance(); if (h == nullptr || safe == nullptr) return;
@@ -469,43 +469,43 @@ public:
             if (eltlog::crashFile().existsAsFile())                                   // poprzednim razem program zamknal sie z bledem: zaproponuj zgloszenie (nic nie idzie bez klikniecia)
             {
                 const String det = eltlog::crashFile().loadFileAsString(); eltlog::crashFile().deleteFile();
-                const auto rp = eltlog::makeReport ("awaria programu", det); Component::SafePointer<EltronEditor> safe (this);
+                const auto rp = eltlog::makeReport ("awaria programu", det); Component::SafePointer<EltronusEditor> safe (this);
                 MessageManager::callAsync ([safe, rp] { if (safe != nullptr) showReport (rp, eltlang::tr ("Poprzednim razem program zamknął się z błędem"), safe.getComponent()); });
             }
             addAndMakeVisible (audioBtn); standalone = true;
-            if (holder->settings != nullptr && ! holder->settings->getBoolValue ("eltronInputOn", false))
-            { holder->settings->setValue ("eltronInputOn", true); holder->getMuteInputValue().setValue (false); holder->saveAudioDeviceState();
+            if (holder->settings != nullptr && ! holder->settings->getBoolValue ("eltronusInputOn", false))
+            { holder->settings->setValue ("eltronusInputOn", true); holder->getMuteInputValue().setValue (false); holder->saveAudioDeviceState();
               if (auto* pf = dynamic_cast<PropertiesFile*> (holder->settings.get())) pf->saveIfNeeded(); }           // zapis od razu - takze gdy program zostanie zamkniety awaryjnie
         }
 #endif
         setSize (800, 836); bassShown = ! proc.isBass(); timerCallback(); startTimerHz (30);
         if (! eltsplash::Splash::shownOnce())                                      // ekran powitalny: raz po uruchomieniu, 5 sekund albo do klikniecia
-        { eltsplash::Splash::shownOnce() = true; splash = std::make_unique<eltsplash::Splash> ("v " ELTRON_VERSION); addAndMakeVisible (*splash); splash->setBounds (getLocalBounds()); splash->toFront (false); }
-        { Component::SafePointer<EltronEditor> safe (this); Timer::callAfterDelay (7000, [safe] { if (safe != nullptr) safe->startupUpdate(); }); }
+        { eltsplash::Splash::shownOnce() = true; splash = std::make_unique<eltsplash::Splash> ("v " ELTRONUS_VERSION); addAndMakeVisible (*splash); splash->setBounds (getLocalBounds()); splash->toFront (false); }
+        { Component::SafePointer<EltronusEditor> safe (this); Timer::callAfterDelay (7000, [safe] { if (safe != nullptr) safe->startupUpdate(); }); }
     }
     // Nowa wersja: tylko informacja i przycisk otwierajacy strone pobierania. Program sam niczego nie pobiera ani nie instaluje.
     void checkUpdate (bool manual)
     {
-        Component::SafePointer<EltronEditor> safe (this);
+        Component::SafePointer<EltronusEditor> safe (this);
         updater.start ([safe, manual] (String v)
         {
             if (safe == nullptr) return;
             if (v.isEmpty()) { if (manual) AlertWindow::showMessageBoxAsync (MessageBoxIconType::WarningIcon, "NAPIERDALATOR", eltlang::tr ("Nie udało się połączyć ze stroną programu. Sprawdź internet i spróbuj później.")); return; }
-            if (! eltupd::isNewer (v, ELTRON_VERSION)) { if (manual) AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, "NAPIERDALATOR", eltlang::tr ("Masz najnowszą wersję: ") + ELTRON_VERSION); return; }
+            if (! eltupd::isNewer (v, ELTRONUS_VERSION)) { if (manual) AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, "NAPIERDALATOR", eltlang::tr ("Masz najnowszą wersję: ") + ELTRONUS_VERSION); return; }
             if (eltupd::consent() == 2) safe->installUpdate (v); else safe->offerUpdate (v);
         });
     }
     void offerUpdate (const String& v)
     {
         AlertWindow::showAsync (MessageBoxOptions().withIconType (MessageBoxIconType::InfoIcon).withTitle ("NAPIERDALATOR")
-                                    .withMessage (eltlang::tr ("Jest nowa wersja: ") + v + eltlang::tr (". Masz: ") + ELTRON_VERSION + eltlang::tr (".\n\n„Pobierz” otwiera stronę programu w przeglądarce."))
+                                    .withMessage (eltlang::tr ("Jest nowa wersja: ") + v + eltlang::tr (". Masz: ") + ELTRONUS_VERSION + eltlang::tr (".\n\n„Pobierz” otwiera stronę programu w przeglądarce."))
                                     .withButton (eltlang::tr ("Pobierz")).withButton (eltlang::tr ("Później")).withAssociatedComponent (this),
                                 [] (int r) { if (r == 1) URL (eltupd::downloadUrl()).launchInDefaultBrowser(); });
     }
     // Samodzielna instalacja (zgoda poziomu 2): pobranie paczki ze strony programu, sprawdzenie sumy SHA-256, podmiana pliku. Kazdy blad = zwykla informacja.
     void installUpdate (const String& v)
     {
-        if (installer.busy()) return; Component::SafePointer<EltronEditor> safe (this);
+        if (installer.busy()) return; Component::SafePointer<EltronusEditor> safe (this);
         installer.start (v, File::getSpecialLocation (File::currentExecutableFile), [safe, v] (eltupd::Installer::Result r, File dir)
         {
             if (safe == nullptr) return;
@@ -527,7 +527,7 @@ public:
         if (eltupd::startupDone()) return; eltupd::startupDone() = true;
         eltupd::cleanOld (File::getSpecialLocation (File::currentExecutableFile));         // sprzatanie po poprzedniej aktualizacji
         const int c = eltupd::consent(); if (c >= 1) { checkUpdate (false); return; } if (c == 0) return;
-        Component::SafePointer<EltronEditor> safe (this);
+        Component::SafePointer<EltronusEditor> safe (this);
         AlertWindow::showAsync (MessageBoxOptions().withIconType (MessageBoxIconType::QuestionIcon).withTitle (eltlang::tr ("Nowe wersje"))
                                     .withMessage (eltlang::tr ("Czy program może sam pobierać i instalować nowe wersje?\n\nPrzy uruchomieniu sprawdza wtedy na stronie programu na GitHubie, czy jest nowa wersja, pobiera ją stamtąd i instaluje. Niczego o Tobie nie wysyła. GitHub, jak każda strona w internecie, widzi przy tym adres IP komputera.\n\n„Tylko powiadamiaj” = program tylko powie, że jest nowa wersja. „Nie” = program w ogóle nie łączy się z internetem.\n\nMożna to zmienić w każdej chwili pod przyciskiem „Język / wygląd”."))
                                     .withButton (eltlang::tr ("Tak, aktualizuj")).withButton (eltlang::tr ("Tylko powiadamiaj")).withButton (eltlang::tr ("Nie")).withAssociatedComponent (this),
@@ -545,7 +545,7 @@ public:
         aw->enterModalState (true, ModalCallbackFunction::create ([rp, aw, por] (int r)
             { if (r == 1) URL (eltlog::issueUrl (rp)).launchInDefaultBrowser(); else if (r == 2) SystemClipboard::copyTextToClipboard (rp.text); aw->removeCustomComponent (0); delete por; }), true);
     }
-    ~EltronEditor() override { stopTimer(); updater.cancel(); installer.cancel(); eqWin.reset(); tunerWin.reset(); gateWin.reset(); pedalWin.reset(); drumWin.reset(); splash.reset(); setLookAndFeel (nullptr); }
+    ~EltronusEditor() override { stopTimer(); updater.cancel(); installer.cancel(); eqWin.reset(); tunerWin.reset(); gateWin.reset(); pedalWin.reset(); drumWin.reset(); splash.reset(); setLookAndFeel (nullptr); }
 
     void paint (Graphics& g) override
     {
@@ -587,7 +587,7 @@ public:
         g.setColour (Colour (0xffa8a49a)); g.setFont (Font (FontOptions (11.0f)));
         g.setFont (Font (FontOptions (10.0f))); g.drawText (eltlang::tr (eltskin::kRightsShort) + eltlang::tr ("  •  freeware"), 16, 66, 336, 14, Justification::centredLeft);
         g.setColour (Colour (0xffff5a3c)); g.setFont (Font (FontOptions (12.0f, Font::bold)));
-        g.drawText (eltlang::tr ("WERSJA ") + ELTRON_VERSION, 340, 66, 206, 14, Justification::centredRight);
+        g.drawText (eltlang::tr ("WERSJA ") + ELTRONUS_VERSION, 340, 66, 206, 14, Justification::centredRight);
     }
     void resized() override
     {
@@ -708,7 +708,7 @@ private:
     {
         auto* aw = new AlertWindow (eltlang::tr ("Zapisz preset"), eltlang::tr ("Nazwa presetu (istniejąca nazwa zostanie nadpisana):"), MessageBoxIconType::NoIcon, this);
         aw->addTextEditor ("n", ""); aw->addButton (eltlang::tr ("Zapisz"), 1, KeyPress (KeyPress::returnKey)); aw->addButton (eltlang::tr ("Anuluj"), 0, KeyPress (KeyPress::escapeKey));
-        Component::SafePointer<EltronEditor> safe (this);
+        Component::SafePointer<EltronusEditor> safe (this);
         aw->enterModalState (true, new FnCb ([safe, aw] (int r)
         {
             if (r != 1 || safe == nullptr) return;
@@ -718,7 +718,7 @@ private:
         }), true);
     }
 
-    EltronProcessor& proc; eltskin::KnobLAF laf;
+    EltronusProcessor& proc; eltskin::KnobLAF laf;
     ComboBox modelBox, boostBox, cabBox, mic1Box, mic2Box, presetBox; TextButton prevBtn, nextBtn, saveBtn, delBtn, irBtn, aboutBtn, audioBtn, eqBtn, tunerBtn, bassBtn, gateBtn, optBtn; int chosenLang = eltlang::lang(); std::unique_ptr<eltgate::GateWindow> gateWin; std::unique_ptr<eltsplash::Splash> splash; eltupd::Checker updater; eltupd::Installer installer; TextButton pedalBtn, drumBtn; std::unique_ptr<eltdrumui::DrumWindow> drumWin; std::unique_ptr<eltpedal::PedalWindow> pedalWin; ComboBox bHeadBox, bCabBox; Slider bk[10];
     std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> bAtt[10]; std::unique_ptr<AudioProcessorValueTreeState::ComboBoxAttachment> aBHead, aBCab; std::unique_ptr<AudioProcessorValueTreeState::ButtonAttachment> aBass;
     bool bassShown = false; int shownBCab = -1; float shownBMic = -1; std::unique_ptr<elteq::EqWindow> eqWin; std::unique_ptr<elttuner::TunerWindow> tunerWin; bool standalone = false; float vuShown = 0.0f; HyperlinkButton fbLink;
@@ -728,8 +728,8 @@ private:
     elt::CabSettings shown; float shownLc = -1, shownHc = -1; bool curveValid = false; Array<float> curve; String curveNote;
 };
 
-AudioProcessorEditor* EltronProcessor::createEditor() { return new EltronEditor (*this); }
+AudioProcessorEditor* EltronusProcessor::createEditor() { return new EltronusEditor (*this); }
 
-#ifndef ELTRON_NO_ENTRY
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new EltronProcessor(); }
+#ifndef ELTRONUS_NO_ENTRY
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new EltronusProcessor(); }
 #endif

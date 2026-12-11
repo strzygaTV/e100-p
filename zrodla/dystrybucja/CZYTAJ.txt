@@ -1,6 +1,6 @@
-NAPIERDALATOR – Eltron 100
+NAPIERDALATOR – Eltronus
 wzmacniacz gitarowy do death metalu z pedalboardem i automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit)
-WERSJA 1.5.3 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
+WERSJA 1.6.0 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
 
 KTO JEST KTO
   Pomysł, koncepcja, brzmienia, nazwy, testy:  Ron Cyanide / FEKALIA DIABŁA
@@ -30,7 +30,7 @@ JAK ZAINSTALOWAĆ
        (Windows zapyta o zgodę administratora).
     2. W swoim programie muzycznym (Reaper, Cubase, FL Studio…) przeskanuj wtyczki. Szukaj nazwy NAPIERDALATOR (producent: Ron Cyanide - FEKALIA DIABLA).
   Osobny program (nic więcej nie trzeba):
-    1. Uruchom "NAPIERDALATOR Eltron 100.exe" z folderu "Osobny program". Nic nie trzeba instalować.
+    1. Uruchom "NAPIERDALATOR Eltronus.exe" z folderu "Osobny program". Nic nie trzeba instalować.
     2. Kliknij czerwony przycisk "Ustawienia dźwięku…" u góry okna i wybierz swój interfejs audio
        (wejście z gitarą i wyjście na słuchawki albo głośniki). Im mniejszy bufor, tym mniejsze opóźnienie.
     3. Gitara gra od razu (wejście nie jest wyciszone). Używaj słuchawek albo monitorów,
@@ -50,12 +50,12 @@ GDY W "USTAWIENIACH DŹWIĘKU" WYSKAKUJE BŁĄD ALBO NIE DA SIĘ OTWORZYĆ URZĄ
   5. Wejście i wyjście najlepiej z tego samego interfejsu audio.
 
 JĘZYK I WYGLĄD
-  Przycisk "Język / wygląd" (prawy górny róg): Polski / English oraz skórka "Eltron 100" (jak prawdziwy wzmacniacz)
+  Przycisk "Język / wygląd" (prawy górny róg): Polski / English oraz skórka "Eltronus" (jak prawdziwy wzmacniacz)
   albo "nowoczesna". Skórka zmienia się od razu, język po ponownym otwarciu okna wtyczki (osobny program: po restarcie).
   Na polskim Windowsie wtyczka startuje po polsku, na każdym innym po angielsku.
 
 CO JEST W ŚRODKU
-  - 7 modeli wzmacniacza, w tym Eltron 100 (tranzystor, PRL), Buzzsaw (szwedzka piła), Brutal Death i NOKAUT.
+  - 7 modeli wzmacniacza, w tym Eltronus (tranzystor, PRL), Buzzsaw (szwedzka piła), Brutal Death i NOKAUT.
   - Gałki: Gain, Bass, Mid, Treble, Presence, Poziom, Bramka, Tight. Boost przed piecem.
   - Kolumna i mikrofony: 11 kolumn (w tym 3 deathmetalowe), 2 mikrofony z miksem, pozycja mikrofonu na membranie,
     odległość, rezonans kolumny, low cut, high cut, wykres na żywo. Można wczytać własny plik IR (WAV).
@@ -108,8 +108,8 @@ PRAWA I LICENCJA
   Wolno go używać, kopiować, zmieniać i rozdawać dalej na warunkach tej licencji. Warunki autora, które obowiązują każdego:
     1. Autor (Ron Cyanide / FEKALIA DIABŁA) i link do jego strony muszą zostać w kodzie, w opisie i w oknie "O wtyczce / prawa".
     2. Zmieniona wersja musi być wyraźnie oznaczona jako zmieniona: kto i kiedy.
-    3. Nazwa i znak towarowy NAPIERDALATOR™ nie są objęte licencją. Zmienioną wersję trzeba wydać pod inną nazwą.
-  Pełny tekst: pliki LICENSE.txt i LICENCJA_WARUNKI_DODATKOWE.txt w tej paczce. Kod źródłowy: https://github.com/strzygaTV/e100-p
+    3. NAPIERDALATOR™ jest znakiem towarowym autora (Ron Cyanide / FEKALIA DIABŁA) i pozostaje jego własnością, sam i w każdej nazwie programu, także „NAPIERDALATOR™ Eltronus”. Nazwa i znak nie są objęte licencją. Zmienioną wersję trzeba wydać pod inną nazwą.
+  Pełny tekst: pliki LICENSE.txt i LICENCJA_WARUNKI_DODATKOWE.txt w tej paczce. Kod źródłowy: https://github.com/strzygaTV/eltronus
   Program jest udostępniany "tak jak jest", bez gwarancji. Używasz go na własną odpowiedzialność.
   Zbudowano na JUCE (licencja AGPL 3). ASIO jest znakiem towarowym i oprogramowaniem Steinberg Media Technologies GmbH.
   VST jest zastrzeżonym znakiem towarowym Steinberg Media Technologies GmbH.
@@ -118,14 +118,16 @@ UCZCIWIE
   - Kolumny i mikrofony to model matematyczny, a nie pomiary prawdziwych głośników i mikrofonów.
     Nazwy "57", "421", "V30", "Greenback" oraz nazwy zespołów i sprzętu w presetach opisują tylko styl brzmienia.
     Należą do swoich właścicieli, a program nie jest z nimi powiązany.
-  - Grafika to render komputerowy, nie zdjęcie prawdziwego sprzętu. Eltron 100 w nazwie to ukłon w stronę
+  - Grafika to render komputerowy, nie zdjęcie prawdziwego sprzętu. Eltronus w nazwie to ukłon w stronę
     polskich wzmacniaczy z czasów PRL.
-  - Wygląd nawiązuje do polskiego wzmacniacza Eltron 100 z lat 70./80. jako hołd. Grafika jest narysowana
+  - Wygląd nawiązuje do polskiego wzmacniacza Eltronus z lat 70./80. jako hołd. Grafika jest narysowana
     od zera (render komputerowy), to nie są zdjęcia. Znak na obudowie „UNITROS ELTRUS” jest własny, zmyślony.
     Program nie jest powiązany z żadnym producentem sprzętu ani przez żadnego firmowany.
   - Zbudowano na bibliotece JUCE 8 (Raw Material Software). VST jest znakiem towarowym Steinberg Media Technologies GmbH.
 
 HISTORIA WERSJI
+  1.6.0 (11.12.2026) – NOWA NAZWA: NAPIERDALATOR™ – Eltronus. Nowe napisy na wzmacniaczu i kolumnie, nowa nazwa
+          pliku programu i paczki. Ustawienia i własne presety przenoszą się same. Brzmienia bez zmian.
   1.5.3 (11.12.2026) – własny znak „UNITROS ELTRUS” na wzmacniaczu i kolumnie.
           AUTOAKTUALIZACJA (tylko za zgodą): przy pierwszym uruchomieniu wybierasz „Tak, aktualizuj”, „Tylko powiadamiaj”
           albo „Nie”. Przy „Tak” program sam pobiera nową wersję ze strony programu na GitHubie, sprawdza jej sumę
@@ -172,7 +174,7 @@ HISTORIA WERSJI
                              Nowe brzmienie i nowa kolumna STAY BRUTAL (najgrubsze, na górze listy). Nazwa NAPIERDALATOR™.
                              Wszystkie kostki są na starcie wyłączone, więc dotychczasowe brzmienia grają tak samo.
   0.9.10 BETA (10.12.2026) – wersja angielska i polska do wyboru oraz druga skórka: nowoczesna (płaska, ciemna)
-                             obok Eltrona 100. Przycisk „Język / wygląd” w prawym górnym rogu. English: README_EN.txt.
+                             obok Eltronusa. Przycisk „Język / wygląd” w prawym górnym rogu. English: README_EN.txt.
   0.9.9 BETA (10.12.2026) – osobny program: poprawka awarii przy zmianie urządzenia dźwiękowego. Gdy karty nie da się
                             otworzyć albo zgłasza błędne wartości, program gra ciszę i czeka, zamiast się wywalić.
   0.9.8 BETA (10.12.2026) – porządna bramka szumów (przycisk „Bramka”): próg, redukcja, atak, podtrzymanie, zanikanie,
@@ -193,6 +195,6 @@ HISTORIA WERSJI
                             Deicide, Carcass, Autopsy, Asphyx, Morbid Angel, Decapitated). Razem 41 brzmień.
   0.9.2 BETA (10.12.2026) – szlif brzmień: czystszy przester (mniej cyfrowych „śmieci”), nowa bramka szumów
                             (cisza w pauzach, nie reaguje na przydźwięk 50 Hz), wyrównana głośność presetów.
-  0.9.1 BETA (10.12.2026) – wygląd jak prawdziwy Eltron 100 (czarny panel, kolumna z tabliczką, działający miernik),
+  0.9.1 BETA (10.12.2026) – wygląd jak prawdziwy Eltronus (czarny panel, kolumna z tabliczką, działający miernik),
                             przycisk „Ustawienia dźwięku…” w osobnym programie, gitara słyszalna od razu, nowa dedykacja.
   0.9.0 BETA (09.12.2026) – pierwsze publiczne wydanie.
