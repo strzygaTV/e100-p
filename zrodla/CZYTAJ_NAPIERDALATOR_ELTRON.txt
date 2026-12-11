@@ -1,4 +1,4 @@
-NAPIERDALATOR - Eltron 100   (wersja 0.9.16 BETA)
+NAPIERDALATOR - Eltron 100   (wersja 1.0.0)
 by Ron Cyanide / FEKALIA DIABŁA - bezplatny, otwarty kod: GNU GPL v3 + warunki dodatkowe (LICENSE, LICENCJA_WARUNKI_DODATKOWE.txt)
 
 Samodzielny wzmacniacz gitarowy jako:
@@ -33,6 +33,7 @@ JAK ZBUDOWAC (Windows 11)
   Blad? Wyslij plik log.txt z tego folderu.
 
 ZMIANY
+  1.0.0 - wersja stabilna po audycie: eltfx::cleanSettingsText (uszkodzony tekst ustawien psul pamiec w StringArray::fromTokens), walidacja UTF-8 i rozmiaru stanu, Engine::irPathAllowed/irFileAllowed (bez sciezek sieciowych, max 64 MB, przyciecie do 2 s), safeNum (NaN), test 20 (fuzzing), MSVC /guard:cf.
   0.9.16 BETA - wtyczka i program sa calkowicie samodzielne: usuniete wszystkie odwolania do innego programu (nazwy, opisy, komentarze).
   0.9.15 BETA - licencja GNU GPL v3 + warunki dodatkowe (pkt 7b/7c/7e), ASIO wlaczone (CMake ELTRON_ASIO, domyslnie ON na Windows), nowa ikona (ikona/icon_512.png, skrypt dystrybucja/ikona_propozycja/ik.py).
   0.9.14 BETA - osobny program: dziennik (eltlog w EltronAudioFix.h, AppData/NAPIERDALATOR Eltron 100/dziennik.txt), znacznik awarii i tryb bezpieczny (kasuje audioSetup z NAPIERDALATOR.settings), openBest(safeFirst).

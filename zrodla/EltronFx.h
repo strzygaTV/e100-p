@@ -8,11 +8,21 @@
 #include <juce_dsp/juce_dsp.h>
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <atomic>
+#include <string>
 #include <vector>
 #include <cmath>
 
 namespace eltfx
 {
+// Tekst ustawien z projektu albo presetu moze byc uszkodzony (zle bajty zamiast liter) - wtedy rozbior tekstu potrafil popsuc pamiec.
+// Przepuszczamy tylko znaki, z ktorych sklada sie poprawny zapis (cyfry i separatory), najwyzej 16 tys. znakow.
+inline juce::String cleanSettingsText (const juce::String& in)
+{
+    const char* raw = in.toRawUTF8(); std::string out; if (raw == nullptr) return {};
+    for (size_t i = 0; raw[i] != 0 && out.size() < 16384; ++i) { const char c = raw[i]; if ((c >= '0' && c <= '9') || c == '|' || c == ',' || c == ':' || c == '.' || c == '-' || c == '+' || c == 'e' || c == 'E') out.push_back (c); }
+    return juce::String (out);
+}
+
 using namespace juce;
 enum PedalId { pdComp = 0, pdOd, pdSaw, pdChorus, pdDelay, pdReverb, pdLimiter,
                pdMetal, pdDist, pdEq7, pdNs, pdOct, pdBlues, pdFuzz, pdWah, pdSlow, pdHarm,          // przed wzmacniaczem
@@ -85,7 +95,7 @@ public:
         }
         ++version;
     }
-    void set (int pedal, int knob, float val) { v[pedal][knob] = jlimit (0.0f, 10.0f, val); ++version; }
+    void set (int pedal, int knob, float val) { if (pedal < 0 || pedal >= pdCount || knob < 0 || knob >= kMaxKnobs) return; v[pedal][knob] = jlimit (0.0f, 10.0f, std::isfinite (val) ? val : kPedals[pedal].def[knob]); ++version; }
     void setType (int pedal, int t) { type[pedal] = jlimit (0, jmax (0, numTypes (pedal) - 1), t); ++version; }
     void setOn (int pedal, bool b) { on[pedal] = b; if (b) placed[pedal] = true; ++version; }
     void setPlaced (int pedal, bool b) { if (pedal == pdLimiter) return; placed[pedal] = b; if (! b) on[pedal] = false; ++version; }      // kostka na desce albo w szufladzie
@@ -105,7 +115,7 @@ public:
     }
     void fromString (const String& t)
     {
-        resetAll(); const auto p = StringArray::fromTokens (t, "|", ""); if (p.size() < 4) return;
+        resetAll(); const auto p = StringArray::fromTokens (cleanSettingsText (t), "|", ""); if (p.size() < 4) return;
         auto ord = [] (const StringArray& ids, std::atomic<int>* dst, int cnt, bool pre)             // kolejnosc: podane kostki (tylko poprawne, bez powtorzen), potem reszta grupy
         {
             std::vector<int> out; for (auto& q : ids) { const int id = q.getIntValue(); if (! q.containsOnly ("0123456789") || q.isEmpty() || id < 0 || id >= pdCount || id == pdLimiter || kPedals[id].pre != pre) continue; if (std::find (out.begin(), out.end(), id) == out.end()) out.push_back (id); }
@@ -116,7 +126,7 @@ public:
         {
             if (p.size() < 3 + 7) return; auto digits = [] (const String& o) { StringArray a; for (int i = 0; i < o.length(); ++i) a.add (o.substring (i, i + 1)); return a; };
             ord (digits (p[1]), orderPre, kNumPre, true); ord (digits (p[2]), orderPost, kNumPost, false);
-            for (int i = 0; i < 7; ++i) { const auto q = StringArray::fromTokens (p[3 + i], ",", ""); if (q.size() < 5) continue; on[i] = q[0].getIntValue() != 0; for (int k = 0; k < 4; ++k) v[i][k] = jlimit (0.0f, 10.0f, q[1 + k].getFloatValue()); }
+            for (int i = 0; i < 7; ++i) { const auto q = StringArray::fromTokens (p[3 + i], ",", ""); if (q.size() < 5) continue; on[i] = q[0].getIntValue() != 0; for (int k = 0; k < 4; ++k) { const float f = q[1 + k].getFloatValue(); v[i][k] = jlimit (0.0f, 10.0f, std::isfinite (f) ? f : kPedals[i].def[k]); } }
             if (p.size() > 10) { const auto q = StringArray::fromTokens (p[10], ",", ""); for (int i = 0; i < jmin (q.size(), 7); ++i) type[i] = jlimit (0, jmax (0, numTypes (i) - 1), q[i].getIntValue()); }
             ++version; return;
         }
@@ -126,7 +136,7 @@ public:
         {
             const auto q = StringArray::fromTokens (p[n], ":", ""); if (q.size() < 5) continue; const int id = q[0].getIntValue(); if (id < 0 || id >= pdCount || ! q[0].containsOnly ("0123456789")) continue;
             on[id] = q[1].getIntValue() != 0; placed[id] = id == pdLimiter || q[2].getIntValue() != 0 || on[id].load(); type[id] = jlimit (0, jmax (0, numTypes (id) - 1), q[3].getIntValue());
-            const auto vals = StringArray::fromTokens (q[4], ",", ""); for (int k = 0; k < jmin (vals.size(), kPedals[id].nKnobs); ++k) v[id][k] = jlimit (0.0f, 10.0f, vals[k].getFloatValue());
+            const auto vals = StringArray::fromTokens (q[4], ",", ""); for (int k = 0; k < jmin (vals.size(), kPedals[id].nKnobs); ++k) { const float f = vals[k].getFloatValue(); v[id][k] = jlimit (0.0f, 10.0f, std::isfinite (f) ? f : kPedals[id].def[k]); }
         }
         ++version;
     }

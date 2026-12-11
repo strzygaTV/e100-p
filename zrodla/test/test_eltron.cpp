@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // NAPIERDALATOR(TM) - Eltron 100. Copyright (C) 2026 Ron Cyanide / FEKALIA DIABLA. https://www.facebook.com/share/1BoDjJRAUF/
 // Wolne oprogramowanie na licencji GNU GPL v3 z warunkami dodatkowymi (autorstwo, oznaczanie zmian, nazwa) - pliki LICENSE i LICENCJA_WARUNKI_DODATKOWE.txt.
+#include <thread>
 #include <set>
 // Testy ELTRON 100 (Linux, bez ekranu lub z Xvfb). Budowanie: cmake -DELTRON_TESTS=ON, cel EltronTest.
 #define ELTRON_NO_ENTRY 1
@@ -108,6 +109,7 @@ static int perfMain()
 }
 int main (int argc, char** argv)
 {
+    std::printf ("rozmiary: procesor %d kB, silnik %d kB\n", (int) (sizeof (EltronProcessor) / 1024), (int) (sizeof (elt::Engine) / 1024));
     ScopedJuceInitialiser_GUI gui;
     if (argc > 1 && String (argv[1]) == "--perf") return perfMain();
     const double sr = 48000.0; const auto in = guitar (sr, 6.0);
@@ -141,7 +143,7 @@ int main (int argc, char** argv)
     }
 
     std::printf ("\n== 2. 19 brzmien klasycznych: zgodne z odniesieniem ==\n");
-    for (int i = 0; i < elt::kNumDawPresets; ++i)
+    for (int i = 0; i < elt::kNumClassicPresets; ++i)
     {
         const auto& pr = elt::kPresets[i];
         AudioBuffer<float> ref (1, in.getNumSamples()); ref.copyFrom (0, 0, in, 0, 0, in.getNumSamples());
@@ -161,7 +163,7 @@ int main (int argc, char** argv)
         EltronProcessor p; p.prepareToPlay (sr, 512); p.applyPreset (i); p.refreshCab(); auto out = runProc (p, in, sr, 512);
         bool finite = true; float pk = 0; for (int c = 0; c < 2; ++c) for (int s = 0; s < out.getNumSamples(); ++s) { const float v = out.getSample (c, s); if (! std::isfinite (v)) finite = false; pk = jmax (pk, std::abs (v)); }
         const double r = rmsDb (out.getReadPointer (0), out.getNumSamples());
-        check (finite && (i < elt::kNumDawPresets ? pk <= 1.5f : pk < 1.0f) && r > -40 && r < -3, String::fromUTF8 (elt::kPresets[i].name) + ": RMS " + String (r, 1) + " dBFS, szczyt " + String (Decibels::gainToDecibels (pk), 1) + " dBFS");
+        check (finite && (i < elt::kNumClassicPresets ? pk <= 1.5f : pk < 1.0f) && r > -40 && r < -3, String::fromUTF8 (elt::kPresets[i].name) + ": RMS " + String (r, 1) + " dBFS, szczyt " + String (Decibels::gainToDecibels (pk), 1) + " dBFS");
     }
 
     std::printf ("\n== 4. Charakter NOKAUT vs klasyczna kolumna 4x12 (te same ustawienia wzmacniacza) ==\n");
@@ -662,6 +664,127 @@ int main (int argc, char** argv)
                 const double r = Decibels::gainToDecibels (o.getRMSLevel (0, (int) s2, (int) (s2 * 0.9)), -140.0f); if (r < -30.0 || ! std::isfinite (r)) { allOk = false; txt << " [" << String (s2 / 1000.0, 1) << " kHz, bufor " << bsz << ", kanaly " << ch << ": " << String (r, 0) << " dB, napraw: " << p1.engine.recoveries << "]"; }
             }
             EltronProcessor pn; check (allOk, pn.getProgramName (prog).substring (0, 30) + ": slychac przy 44,1-192 kHz, buforach 32-1024, mono i stereo" + txt);
+        }
+    }
+    {
+        std::printf ("\n== 20. AUDYT: zepsute i zlosliwe dane (projekt, preset, plik IR), skrajne ustawienia, praca ciagla ==\n");
+        auto runOk = [] (EltronProcessor& q, double s2 = 48000.0, int bsz = 256, int blocks = 3) -> bool
+        {
+            q.prepareToPlay (s2, bsz); q.refreshCab(); AudioBuffer<float> b (2, bsz); MidiBuffer mb; Random rr (7); bool fine = true;
+            for (int k = 0; k < blocks; ++k)
+            {
+                for (int c = 0; c < 2; ++c) for (int i = 0; i < bsz; ++i) b.setSample (c, i, 0.4f * std::sin (0.02f * (float) (i + k * bsz)) + 0.1f * (rr.nextFloat() - 0.5f));
+                q.processBlock (b, mb);
+                for (int c = 0; c < 2; ++c) for (int i = 0; i < bsz; ++i) { const float v = b.getSample (c, i); if (! std::isfinite (v) || std::abs (v) > 1.51f) fine = false; }
+            }
+            return fine;
+        };
+        // wzorcowy stan
+        std::unique_ptr<XmlElement> base; { EltronProcessor p0; p0.applyPreset (elt::kNumPresets - 1); for (int pd = 0; pd < eltfx::pdCount; ++pd) p0.engine.pedals.setOn (pd, true); MemoryBlock mb; p0.getStateInformation (mb); base = AudioProcessor::getXmlFromBinary (mb.getData(), (int) mb.getSize()); }
+        check (base != nullptr, "Stan wtyczki da sie odczytac jako XML");
+        const char* evil[] = { "nan", "-nan", "inf", "-inf", "1e30", "-1e30", "1e-40", "", "abc", "999999999999999999999", "-999999999999999999999", "0x7fffffff", "1,5", "\xff\xfe", "%s%s%n" };
+        {   // a) kazdy parametr z kazda zla wartoscia
+            int n = 0, badN = 0;
+            for (auto* e : evil)
+            {
+                XmlElement x (*base); for (auto* c : x.getChildIterator()) c->setAttribute ("value", String::fromUTF8 (e));
+                x.setAttribute ("program", String::fromUTF8 (e));
+                EltronProcessor q; q.setStateXml (x); ++n; if (! runOk (q)) ++badN;
+                for (auto* ap : q.getParameters()) if (! std::isfinite (ap->getValue())) ++badN;
+            }
+            check (badN == 0, "Zle liczby we wszystkich parametrach projektu (NaN, nieskonczonosc, smieci): dzwiek poprawny, " + String (n) + " prob, bledow " + String (badN));
+        }
+        {   // b) zle teksty ustawien korektora, bramki i pedalboardu
+            StringArray hostile { "nan|nan,nan,nan,nan,nan|inf,inf,inf,inf,inf", "1|-1,1e30,-1e30,0,1", "2|99,-5,1000,7,7,7|8,8,8,-1|9999:1:1:99:nan,inf,-inf,1e30", "2|||0:1:1:0:", "1|", "|||||||||||||||||||||", "2|0,1,2|3,4,5|-1:1:1:1:5|23:1:1:1:5|22:1:1:2147483647:5,5,5,5,5,5,5,5,5,5,5,5,5,5", "1|nan|nan|nan|nan|nan|nan|nan|nan", "1|1e30|1e30|1e30|1e30|1e30|1e30|1e30|2147483648" };
+            { String big; for (int i = 0; i < 20000; ++i) big << "9:1:1:9:9,9,9,9|"; hostile.add ("2|1|2|" + big); String commas; for (int i = 0; i < 50000; ++i) commas << ","; hostile.add (commas); }
+            { Random rr (11); for (int k = 0; k < 300; ++k) { String t; const int len = rr.nextInt (120); for (int i = 0; i < len; ++i) t << String::charToString ((juce_wchar) ("0123456789|,:.-enaif "[rr.nextInt (22)])); hostile.add (t); } }
+            int badN = 0;
+            for (auto& h : hostile) for (auto* attr : { "eq", "gate", "pedals" })
+            { XmlElement x (*base); x.setAttribute (attr, h); EltronProcessor q; q.setStateXml (x); if (! runOk (q, 48000.0, 128, 2)) ++badN; }
+            check (badN == 0, "Zepsute ustawienia korektora, bramki i pedalboardu: " + String (hostile.size() * 3) + " prob, bledow " + String (badN));
+        }
+        {   // c) losowo uszkodzony plik stanu (jak uszkodzony projekt)
+            EltronProcessor p0; MemoryBlock good; p0.getStateInformation (good); Random rr (2026); int badN = 0; const int N = 1500;
+            for (int k = 0; k < N; ++k)
+            {
+                MemoryBlock m (good); auto* d = (uint8*) m.getData(); const int sz = (int) m.getSize();
+                const int flips = 1 + rr.nextInt (12); for (int i = 0; i < flips; ++i) d[rr.nextInt (sz)] = (uint8) rr.nextInt (256);
+                const int useSz = rr.nextInt (5) == 0 ? rr.nextInt (sz + 1) : sz;
+                EltronProcessor q; q.setStateInformation (d, useSz); if (k % 25 == 0 && ! runOk (q, 48000.0, 64, 1)) ++badN;
+            }
+            { EltronProcessor q; q.setStateInformation (nullptr, 0); uint8 z[4] = { 0, 0, 0, 0 }; q.setStateInformation (z, 4); q.setStateInformation (z, 0); if (! runOk (q)) ++badN; }
+            check (badN == 0, "Losowo uszkodzony zapis projektu: " + String (N) + " prob bez awarii, bledow " + String (badN));
+        }
+        {   // d) sciezka pliku IR z cudzego projektu
+            check (! elt::Engine::irPathAllowed ("\\\\obcy-serwer\\udzial\\ir.wav") && ! elt::Engine::irPathAllowed ("//obcy-serwer/udzial/ir.wav") && ! elt::Engine::irPathAllowed ("\\\\?\\C:\\ir.wav"), "Plik IR: adresy sieciowe sa odrzucane (wtyczka nie laczy sie z obcym serwerem)");
+            check (! elt::Engine::irPathAllowed ("/etc/passwd") && ! elt::Engine::irPathAllowed ("C:\\Windows\\system32\\config\\SAM") && ! elt::Engine::irPathAllowed ("ir.wav") && ! elt::Engine::irPathAllowed ("") && ! elt::Engine::irPathAllowed ("/dev/zero"), "Plik IR: tylko pliki dzwiekowe (wav, aif, flac) z pelna sciezka");
+            auto tmp = File::getSpecialLocation (File::tempDirectory).getChildFile ("eltron_audyt"); tmp.createDirectory(); int badN = 0;
+            { auto f = tmp.getChildFile ("smieci.wav"); Random rr (5); MemoryBlock g (40000); for (size_t i = 0; i < g.getSize(); ++i) ((uint8*) g.getData())[i] = (uint8) rr.nextInt (256); f.replaceWithData (g.getData(), g.getSize());
+              EltronProcessor q; if (q.loadIR (f)) ++badN; if (! runOk (q)) ++badN; }
+            { auto f = tmp.getChildFile ("uciety.wav"); const unsigned char hd[] = { 'R','I','F','F', 0x24,0,0,0x7f, 'W','A','V','E','f','m','t',' ', 16,0,0,0, 1,0,2,0, 0x44,0xac,0,0 }; f.replaceWithData (hd, sizeof (hd)); EltronProcessor q; q.loadIR (f); if (! runOk (q)) ++badN; }
+            { auto f = tmp.getChildFile ("pusty.wav"); f.replaceWithText (""); EltronProcessor q; if (q.loadIR (f)) ++badN; if (! runOk (q)) ++badN; }
+            {   // bardzo dlugi plik (60 s): ma zostac przyciety, a wtyczka ma grac dalej
+                auto f = tmp.getChildFile ("dlugi.wav"); f.deleteFile(); { WavAudioFormat wf; std::unique_ptr<AudioFormatWriter> w (wf.createWriterFor (new FileOutputStream (f), 48000.0, 1, 16, {}, 0)); AudioBuffer<float> b (1, 48000 * 60); Random rr (9); for (int i = 0; i < b.getNumSamples(); ++i) b.setSample (0, i, (rr.nextFloat() - 0.5f) * std::exp (-(float) i / 200000.0f)); if (w != nullptr) w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples()); }
+                EltronProcessor q; const auto t0 = Time::getMillisecondCounterHiRes(); const bool okLoad = q.loadIR (f); const bool okRun = runOk (q, 48000.0, 256, 40); const double ms = Time::getMillisecondCounterHiRes() - t0;
+                check (okLoad && okRun, "Plik IR 60 s: wczytany (przyciety do 2 s) i dzwiek poprawny, czas " + String (ms, 0) + " ms");
+            }
+            { XmlElement x (*base); x.setAttribute ("ir", "\\\\obcy-serwer\\udzial\\ir.wav"); EltronProcessor q; q.setStateXml (x); if (q.irPath.isNotEmpty()) ++badN; if (! runOk (q)) ++badN; }
+            check (badN == 0, "Zepsute pliki IR (smieci, uciety, pusty) i sieciowa sciezka w projekcie: bez awarii, bledow " + String (badN));
+            tmp.deleteRecursively();
+        }
+        {   // e) skrajne i losowe ustawienia wszystkiego naraz
+            Random rr (77); int badN = 0, n = 0;
+            for (double s2 : { 8000.0, 22050.0, 44100.0, 48000.0, 96000.0, 192000.0, 384000.0 }) for (int k = 0; k < 40; ++k)
+            {
+                EltronProcessor q; const int mode = k % 4;
+                for (auto* ap : q.getParameters()) ap->setValueNotifyingHost (mode == 0 ? 0.0f : mode == 1 ? 1.0f : rr.nextFloat());
+                for (int pd = 0; pd < eltfx::pdCount; ++pd) { q.engine.pedals.setOn (pd, mode != 3 || rr.nextBool()); q.engine.pedals.setType (pd, rr.nextInt (9)); for (int kn = 0; kn < eltfx::kMaxKnobs; ++kn) q.engine.pedals.set (pd, kn, mode == 0 ? 0.0f : mode == 1 ? 10.0f : rr.nextFloat() * 10.0f); }
+                for (int bnd = 0; bnd < elt::kEqBands; ++bnd) q.engine.eq.set (bnd, rr.nextInt (3), 20.0f + rr.nextFloat() * 19980.0f, mode == 1 ? 18.0f : rr.nextFloat() * 36.0f - 18.0f, mode == 1 ? 8.0f : 0.3f + rr.nextFloat() * 7.7f, true);
+                const int bs[] = { 1, 7, 64, 333, 2048 }; ++n; if (! runOk (q, s2, bs[k % 5], k % 5 == 0 ? 600 : 6)) { ++badN; std::printf ("   zle: %.0f Hz, proba %d\n", s2, k); }
+            }
+            check (badN == 0, "Skrajne i losowe ustawienia wszystkich galek i 23 kostek naraz, 8-384 kHz, bloki 1-2048: " + String (n) + " prob, bledow " + String (badN));
+        }
+        {   // f) host podaje inne bloki niz zapowiedzial + sygnal wejsciowy z bledami
+            EltronProcessor q; q.applyPreset (19); for (int pd = 0; pd < eltfx::pdCount; ++pd) q.engine.pedals.setOn (pd, true); q.prepareToPlay (48000.0, 64); q.refreshCab(); MidiBuffer mb; bool fine = true; Random rr (3);
+            for (int n : { 0, 1, 64, 65, 4096, 20000, 3, 512 })
+            {
+                AudioBuffer<float> b (2, jmax (1, n)); b.setSize (2, n, false, true, true); for (int c = 0; c < 2; ++c) for (int i = 0; i < n; ++i) b.setSample (c, i, rr.nextFloat() - 0.5f);
+                if (n > 8) { b.setSample (0, 2, std::numeric_limits<float>::quiet_NaN()); b.setSample (1, 3, std::numeric_limits<float>::infinity()); b.setSample (0, 5, 1.0e30f); b.setSample (1, 6, -1.0e30f); b.setSample (0, 7, 1.0e-42f); }
+                q.processBlock (b, mb);
+            }
+            for (int k = 0; k < 40; ++k) { AudioBuffer<float> b (2, 512); for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) b.setSample (c, i, 0.3f * std::sin (0.03f * (float) i)); q.processBlock (b, mb); for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) if (! std::isfinite (b.getSample (c, i)) || std::abs (b.getSample (c, i)) > 1.51f) fine = false; if (k == 39 && b.getRMSLevel (0, 0, 512) < 1.0e-4f) fine = false; }
+            check (fine, "Bloki wieksze niz zapowiedziane (do 20000 probek), pusty blok, NaN i nieskonczonosc na wejsciu: wtyczka wraca do gry");
+            for (auto bad2 : { std::make_pair (0.0, 0), std::make_pair (-1.0, -5), std::make_pair ((double) std::numeric_limits<float>::quiet_NaN(), 512), std::make_pair (1.0e12, 1 << 30), std::make_pair (48000.0, 0) }) { EltronProcessor q2; q2.prepareToPlay (bad2.first, bad2.second); AudioBuffer<float> b (2, 256); b.clear(); q2.processBlock (b, mb); if (! std::isfinite (b.getSample (0, 0))) fine = false; }
+            check (fine, "Bledne dane od karty (0 Hz, ujemne, NaN, gigantyczny bufor): bez awarii");
+        }
+        {   // g) okno zmienia wszystko w trakcie grania (dwa watki naraz)
+            EltronProcessor q; q.prepareToPlay (48000.0, 256); q.refreshCab(); std::atomic<bool> stop { false }; std::atomic<int> badS { 0 };
+            std::thread audio ([&] { MidiBuffer mb; AudioBuffer<float> b (2, 256); int t = 0; while (! stop.load()) { for (int c = 0; c < 2; ++c) for (int i = 0; i < 256; ++i) b.setSample (c, i, 0.4f * std::sin (0.02f * (float) (t + i))); t += 256; q.processBlock (b, mb); for (int i = 0; i < 256; ++i) if (! std::isfinite (b.getSample (0, i))) ++badS; } });
+            Random rr (41); MemoryBlock st; q.getStateInformation (st); const auto t0 = Time::getMillisecondCounter(); int ops = 0;
+            while (Time::getMillisecondCounter() - t0 < 4000)
+            {
+                switch (rr.nextInt (9))
+                {
+                    case 0: q.applyPreset (rr.nextInt (q.getNumPrograms())); break;
+                    case 1: q.refreshCab(); break;
+                    case 2: q.setStateInformation (st.getData(), (int) st.getSize()); break;
+                    case 3: { const int pd = rr.nextInt (eltfx::pdCount); q.engine.pedals.setOn (pd, rr.nextBool()); q.engine.pedals.set (pd, rr.nextInt (eltfx::kMaxKnobs), rr.nextFloat() * 10.0f); q.engine.pedals.setType (pd, rr.nextInt (8)); break; }
+                    case 4: q.engine.eq.set (rr.nextInt (elt::kEqBands), rr.nextInt (3), 20.0f + rr.nextFloat() * 15000.0f, rr.nextFloat() * 36.0f - 18.0f, 0.3f + rr.nextFloat() * 7.0f, rr.nextBool()); break;
+                    case 5: if (rr.nextInt (30) == 0) q.prepareToPlay (rr.nextBool() ? 44100.0 : 96000.0, 64 << rr.nextInt (5)); break;
+                    case 6: q.engine.gateSet.set (-rr.nextFloat() * 90.0f, 0.1f + rr.nextFloat() * 40.0f, rr.nextFloat() * 400.0f, 5.0f + rr.nextFloat() * 1000.0f, rr.nextFloat() * 12.0f, 20.0f + rr.nextFloat() * 400.0f, rr.nextFloat() * 10.0f, rr.nextInt (3)); break;
+                    case 7: { MemoryBlock m2; q.getStateInformation (m2); break; }
+                    default: for (auto* ap : q.getParameters()) if (rr.nextInt (6) == 0) ap->setValueNotifyingHost (rr.nextFloat()); break;
+                }
+                ++ops;
+            }
+            stop = true; audio.join();
+            check (badS.load() == 0, "Zmiany ustawien w trakcie grania (dwa watki, 4 s, " + String (ops) + " operacji): bez awarii i bez zepsutych probek");
+        }
+        {   // h) praca ciagla: 3 minuty dzwieku ze wszystkimi kostkami, potem cisza - wynik ma byc stabilny
+            EltronProcessor q; q.applyPreset (elt::kNumPresets - 1); for (int pd = 0; pd < eltfx::pdCount; ++pd) q.engine.pedals.setOn (pd, true); q.prepareToPlay (48000.0, 512); q.refreshCab(); MidiBuffer mb; AudioBuffer<float> b (2, 512); bool fine = true; float pk = 0.0f; int t = 0;
+            const int blocks = (int) (180.0 * 48000.0 / 512.0);
+            for (int k = 0; k < blocks; ++k) { for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) b.setSample (c, i, 0.5f * std::sin (0.0108f * (float) (t + i)) * (((t + i) / 24000) % 3 == 2 ? 0.0f : 1.0f)); t += 512; q.processBlock (b, mb); const float m = b.getMagnitude (0, 512); pk = jmax (pk, m); if (! std::isfinite (m)) fine = false; }
+            check (fine && pk <= 1.51f && q.engine.recoveries == 0, "Praca ciagla 3 minuty ze wszystkimi 23 kostkami: stabilnie, szczyt " + String (pk, 2) + ", napraw awaryjnych " + String (q.engine.recoveries));
         }
     }
     if (eltlang::lang() == eltlang::langEn)

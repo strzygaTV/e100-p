@@ -5,6 +5,7 @@
 // Przedwzmacniacz, stos tonow i stopien mocy ; kolumna jest liczona jako odpowiedz impulsowa
 // (IR) z modelu: glosniki + obudowa + mikrofon (typ, pozycja, odleglosc), mieszanie dwoch mikrofonow, rezonans, low/high cut.
 #pragma once
+#include <string>
 #include <juce_dsp/juce_dsp.h>
 #include <complex>
 #include <vector>
@@ -15,6 +16,8 @@ namespace elt
 {
 using namespace juce;
 
+// Zabezpieczenie danych z zewnatrz (projekt, preset): nie-liczba (NaN) albo nieskonczonosc zamienia sie na wartosc domyslna.
+inline float safeNum (float v, float def) { return std::isfinite (v) ? v : def; }
 struct Biquad                                                    // filtry wg "Audio EQ Cookbook" (RBJ)
 {
     float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1[2] { 0, 0 }, z2[2] { 0, 0 };
@@ -232,13 +235,13 @@ public:
     std::atomic<float> meterIn { -100.0f }, meterGr { 0.0f }, learnedDb { -100.0f }; std::atomic<bool> isOpen { true }; std::atomic<int> learnLeft { 0 }, learnDone { 0 };     // podglad dla okna + nauka szumu
     void resetAll() { rangeDb = -90.0f; attackMs = 0.8f; holdMs = 40.0f; releaseMs = 45.0f; hystDb = 4.0f; scHp = 110.0f; denoise = 0.0f; hum = 0; ++version; }
     void set (float range, float atk, float hold, float rel, float hyst, float hp, float den, int hm)
-    { rangeDb = jlimit (-90.0f, 0.0f, range); attackMs = jlimit (0.1f, 50.0f, atk); holdMs = jlimit (0.0f, 500.0f, hold); releaseMs = jlimit (5.0f, 2000.0f, rel); hystDb = jlimit (0.0f, 12.0f, hyst);
-      scHp = jlimit (20.0f, 500.0f, hp); denoise = jlimit (0.0f, 10.0f, den); hum = jlimit (0, 2, hm); ++version; }
+    { rangeDb = jlimit (-90.0f, 0.0f, safeNum (range, -90.0f)); attackMs = jlimit (0.1f, 50.0f, safeNum (atk, 0.8f)); holdMs = jlimit (0.0f, 500.0f, safeNum (hold, 40.0f)); releaseMs = jlimit (5.0f, 2000.0f, safeNum (rel, 45.0f)); hystDb = jlimit (0.0f, 12.0f, safeNum (hyst, 4.0f));
+      scHp = jlimit (20.0f, 500.0f, safeNum (hp, 110.0f)); denoise = jlimit (0.0f, 10.0f, safeNum (den, 0.0f)); hum = jlimit (0, 2, hm); ++version; }
     bool isDefault() const { return rangeDb.load() <= -89.5f && std::abs (attackMs.load() - 0.8f) < 0.01f && std::abs (holdMs.load() - 40.0f) < 0.01f && std::abs (releaseMs.load() - 45.0f) < 0.01f && std::abs (hystDb.load() - 4.0f) < 0.01f && std::abs (scHp.load() - 110.0f) < 0.01f && denoise.load() < 0.01f && hum.load() == 0; }
     String toString() const { return "1|" + String (rangeDb.load(), 1) + "|" + String (attackMs.load(), 2) + "|" + String (holdMs.load(), 1) + "|" + String (releaseMs.load(), 1) + "|" + String (hystDb.load(), 1) + "|" + String (scHp.load(), 1) + "|" + String (denoise.load(), 1) + "|" + String (hum.load()); }
     void fromString (const String& t)
     {
-        const auto p = StringArray::fromTokens (t, "|", ""); if (p.size() < 9) { resetAll(); return; }
+        const auto p = StringArray::fromTokens (eltfx::cleanSettingsText (t), "|", ""); if (p.size() < 9) { resetAll(); return; }
         set (p[1].getFloatValue(), p[2].getFloatValue(), p[3].getFloatValue(), p[4].getFloatValue(), p[5].getFloatValue(), p[6].getFloatValue(), p[7].getFloatValue(), p[8].getIntValue());
     }
     std::atomic<float> liveSr { 48000.0f };
@@ -373,7 +376,7 @@ public:
     void resetBand (int i) { auto& b = band[i]; b.type = kEqDefaults[i].type; b.freq = kEqDefaults[i].freq; b.gain = 0.0f; b.q = kEqDefaults[i].type == eqPeak ? 1.0f : 0.707f; b.on = true; ++version; }
     void resetAll() { for (int i = 0; i < kEqBands; ++i) resetBand (i); enabled = true; }
     void set (int i, int type, float f, float g, float q, bool on)
-    { auto& b = band[i]; b.type = jlimit (0, 2, type); b.freq = jlimit (20.0f, 20000.0f, f); b.gain = jlimit (-18.0f, 18.0f, g); b.q = jlimit (0.3f, 8.0f, q); b.on = on; ++version; }
+    { if (i < 0 || i >= kEqBands) return; auto& b = band[i]; b.type = jlimit (0, 2, type); b.freq = jlimit (20.0f, 20000.0f, safeNum (f, 1000.0f)); b.gain = jlimit (-18.0f, 18.0f, safeNum (g, 0.0f)); b.q = jlimit (0.3f, 8.0f, safeNum (q, 1.0f)); b.on = on; ++version; }
     bool isFlat() const { if (! enabled.load()) return true; for (auto& b : band) if (b.on.load() && std::abs (b.gain.load()) > 0.01f) return false; return true; }
     static void design (Biquad& f, int type, double sr, double fr, double g, double q)
     { if (type == eqLowShelf) f.lowShelf (sr, fr, g, q); else if (type == eqHighShelf) f.highShelf (sr, fr, g, q); else f.peak (sr, fr, g, q); }
@@ -411,8 +414,8 @@ public:
     }
     void fromString (const String& s)
     {
-        resetAll(); if (s.isEmpty()) return;
-        StringArray p; p.addTokens (s, "|", ""); enabled = p[0].getIntValue() != 0;
+        resetAll(); const String cs = eltfx::cleanSettingsText (s); if (cs.isEmpty()) return;
+        StringArray p; p.addTokens (cs, "|", ""); enabled = p[0].getIntValue() != 0;
         for (int i = 0; i < kEqBands && i + 1 < p.size(); ++i) { StringArray v; v.addTokens (p[i + 1], ",", ""); if (v.size() >= 5) set (i, v[0].getIntValue(), v[1].getFloatValue(), v[2].getFloatValue(), v[3].getFloatValue(), v[4].getIntValue() != 0); }
         ++version;
     }
@@ -467,11 +470,27 @@ public:
         if (s.cab == kCabIR) { mode = userIR ? 2 : 0; return; }
         cabConv.setIR (buildCabIR (s, sampleRate)); mode = 1;
     }
+    // Plik IR moze przyjsc z cudzego projektu albo presetu, dlatego: tylko zwykly plik dzwiekowy z dysku tego komputera
+    // (zadnych adresow sieciowych - samo sprawdzenie takiej sciezki laczy sie z obcym serwerem), nie wiekszy niz 64 MB.
+    static bool irPathAllowed (const String& path)
+    {
+        const String t = path.trim();
+        if (t.isEmpty() || t.length() > 1024 || t.startsWith ("\\\\") || t.startsWith ("//") || t.containsChar (0)) return false;
+        if (t.startsWithIgnoreCase ("\\\\?\\") || t.startsWithIgnoreCase ("\\\\.\\")) return false;
+        if (! File::isAbsolutePath (t)) return false;
+        const String ext = t.fromLastOccurrenceOf (".", false, false).toLowerCase();
+        return ext == "wav" || ext == "aif" || ext == "aiff" || ext == "flac";
+    }
+    static bool irFileAllowed (const File& f)
+    { return irPathAllowed (f.getFullPathName()) && f.existsAsFile() && f.getSize() > 0 && f.getSize() <= 64 * 1024 * 1024; }
     bool loadUserIR (const File& f)
     {
-        if (! f.existsAsFile()) return false;
-        AudioFormatManager fm; fm.registerBasicFormats(); std::unique_ptr<AudioFormatReader> r (fm.createReaderFor (f)); if (r == nullptr || r->lengthInSamples <= 0) return false;
-        conv.loadImpulseResponse (f, dsp::Convolution::Stereo::yes, dsp::Convolution::Trim::yes, 0, dsp::Convolution::Normalise::yes);
+        if (! irFileAllowed (f)) return false;
+        AudioFormatManager fm; fm.registerBasicFormats(); std::unique_ptr<AudioFormatReader> r (fm.createReaderFor (f));
+        if (r == nullptr || r->lengthInSamples <= 0 || r->numChannels < 1 || r->numChannels > 8 || ! (r->sampleRate >= 8000.0 && r->sampleRate <= 768000.0)) return false;
+        const size_t maxLen = (size_t) (r->sampleRate * 2.0);                                  // odpowiedz kolumny jest krotka; dluzszy plik przycinamy do 2 s, zeby nie zajal procesora
+        r.reset();
+        conv.loadImpulseResponse (f, dsp::Convolution::Stereo::yes, dsp::Convolution::Trim::yes, maxLen, dsp::Convolution::Normalise::yes);
         userIR = true; if (cabNow.cab == kCabIR) mode = 2; return true;
     }
     bool hasUserIR() const { return userIR; }

@@ -3,11 +3,13 @@
 > 🇬🇧 **ENGLISH:** free death metal guitar amp, VST3 plugin + standalone program for Windows 10/11 (64-bit). The plugin has an English version (button "Language / skin"), a modern skin, a pedalboard with 23 stompboxes (overdrive, distortion, fuzz, Swedish saw, octaver, harmonizer, flanger, phaser, tape echo, reverbs and more) and a limiter. **[DOWNLOAD the ZIP](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100_0.9_BETA.zip)**, unpack it and read `README_EN.txt`.
 
 **Wzmacniacz gitarowy do death metalu: wtyczka VST3 + osobny program (Windows 10/11, 64-bit).**
-**WERSJA 0.9.16 BETA** – wersja testowa. Mogą się zdarzyć błędy, a brzmienia mogą się jeszcze zmienić. Bezpłatny, otwarty kod (GNU GPL 3).
+**WERSJA 1.0.0 – stabilna**, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
 
 by **Ron Cyanide / FEKALIA DIABŁA**
 
-## ⬇️ [POBIERZ: NAPIERDALATOR_Eltron100_0.9_BETA.zip](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100_0.9_BETA.zip)
+## ⬇️ [POBIERZ: NAPIERDALATOR_Eltron100_1.0.zip](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100_1.0.zip)
+
+Suma kontrolna SHA-256 pliku ZIP: `c6aa3587e5dac88d34aaf9be0b3865607a84a6e3f518752e6844284b9d21d409`
 
 Gotowe do użycia, niczego nie trzeba kompilować.
 
@@ -73,6 +75,7 @@ Tam też zgłaszaj błędy i pomysły.
 
 ## Historia wersji
 
+- **1.0.0** (11.12.2026) – **wersja stabilna po audycie bezpieczeństwa.** Naprawiony błąd pamięci przy wczytywaniu uszkodzonego projektu, plik IR z cudzego projektu nie może wskazywać adresu w sieci, za długi plik IR jest przycinany, zepsute liczby w projekcie zamieniają się na domyślne. Zabezpieczenia Windows (CFG, ASLR, DEP). Brzmienia bez zmian.
 - **0.9.16 BETA** (10.12.2026) – porządki w nazwach i opisach: wzmacniacz jest w pełni samodzielnym programem i wtyczką.
 - **0.9.15 BETA** (10.12.2026) – osobny program obsługuje ASIO (sterownik karty, najmniejsze opóźnienie); automat próbuje go jako pierwszego, potem ASIO4ALL / FlexASIO, potem zwykłe tryby Windows. Licencja GNU GPL 3 i otwarty kod (folder `zrodla`). Nowa ikona.
 - **0.9.14 BETA** (10.12.2026) – osobny program: tryb bezpieczny po awarii przy otwieraniu karty, automat ustawia wejście i wyjście na tym samym interfejsie, dziennik błędów w pliku (Ustawienia dźwięku > Pokaż dziennik błędów).

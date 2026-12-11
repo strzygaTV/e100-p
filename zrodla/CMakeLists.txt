@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Eltron100 VERSION 0.9.16)
+project(Eltron100 VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 17)
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")   # /MT: program dziala bez instalowania bibliotek VC++
@@ -34,6 +34,9 @@ if(ELTRON_ASIO AND WIN32)
 endif()
 if(MSVC)
     target_compile_options(Eltron100 PRIVATE /utf-8)
+    # Zabezpieczenia systemowe Windows: ochrona przeplywu sterowania (CFG), losowy uklad pamieci (ASLR), zakaz wykonywania danych (DEP), ochrona stosu (/GS).
+    target_compile_options(Eltron100 PUBLIC /guard:cf /GS)
+    target_link_options(Eltron100 PUBLIC /guard:cf /DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA)
 endif()
 target_link_libraries(Eltron100 PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 

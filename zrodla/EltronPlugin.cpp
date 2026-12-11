@@ -21,7 +21,7 @@
 #endif
 using namespace juce;
 #ifndef ELTRON_VERSION
- #define ELTRON_VERSION "0.9.16 BETA"
+ #define ELTRON_VERSION "1.0.0"
 #endif
 
 static StringArray namesOf (const char* const* arr, int n) { StringArray s; for (int i = 0; i < n; ++i) s.add (eltlang::tr (arr[i])); return s; }
@@ -63,7 +63,7 @@ struct UserPresets
 class EltronProcessor : public AudioProcessor, private Timer
 {
 public:
-    AudioProcessorValueTreeState apvts; elt::Engine engine; eltbass::Chain bass; String irPath; int currentProgram = elt::kNumDawPresets;
+    AudioProcessorValueTreeState apvts; elt::Engine engine; eltbass::Chain bass; String irPath; int currentProgram = elt::kNumClassicPresets;
 
     EltronProcessor()
         : AudioProcessor (BusesProperties().withInput ("In", AudioChannelSet::stereo(), true).withOutput ("Out", AudioChannelSet::stereo(), true)),
@@ -252,14 +252,19 @@ public:
     }
     void setStateInformation (const void* data, int size) override
     {
+        // Zapis moze pochodzic z cudzego albo uszkodzonego projektu: przyjmujemy tylko rozsadny rozmiar i poprawny tekst (UTF-8).
+        if (data == nullptr || size <= 8 || size > 4 * 1024 * 1024) return;
+        if (! CharPointer_UTF8::isValidString ((const char*) data + 8, size - 8)) return;
         if (auto x = getXmlFromBinary (data, size)) setStateXml (*x);
     }
     void setStateXml (const XmlElement& x)
     {
         if (! x.hasTagName (apvts.state.getType())) return;
-        apvts.replaceState (ValueTree::fromXml (x)); currentProgram = x.getIntAttribute ("program", 0);
-        irPath = x.getStringAttribute ("ir"); engine.eq.fromString (x.getStringAttribute ("eq")); engine.gateSet.fromString (x.getStringAttribute ("gate")); engine.pedals.fromString (x.getStringAttribute ("pedals"));
-        if (irPath.isNotEmpty() && File::isAbsolutePath (irPath) && File (irPath).existsAsFile()) engine.loadUserIR (File (irPath));
+        apvts.replaceState (ValueTree::fromXml (x)); currentProgram = jlimit (0, jmax (0, getNumPrograms() - 1), x.getIntAttribute ("program", 0));
+        irPath = x.getStringAttribute ("ir"); if (! CharPointer_UTF8::isValidString (irPath.toRawUTF8(), (int) std::strlen (irPath.toRawUTF8()))) irPath.clear(); engine.eq.fromString (x.getStringAttribute ("eq")); engine.gateSet.fromString (x.getStringAttribute ("gate")); engine.pedals.fromString (x.getStringAttribute ("pedals"));
+        if (! elt::Engine::irPathAllowed (irPath)) irPath.clear();                                // obca sciezka z projektu: tylko lokalny plik dzwiekowy, nigdy adres sieciowy
+        else if (! engine.loadUserIR (File (irPath))) { /* pliku nie ma na tym komputerze - zostaje sama nazwa, kolumna gra bez IR */ }
+        for (auto* ap : getParameters()) if (! std::isfinite (ap->getValue())) ap->setValueNotifyingHost (ap->getDefaultValue());      // zepsuta liczba w projekcie = wartosc domyslna
         bool hasBass = false; for (auto* c : x.getChildIterator()) if (c->getStringAttribute ("id") == "bassMode") hasBass = true;
         if (! hasBass) setParam ("bassMode", 0.0f);                              // stan zapisany starsza wersja (bez trybu BAS) = gitara
         forceCab = true; refreshCab();
@@ -343,7 +348,7 @@ public:
         fbLink.setTooltip (eltlang::tr ("Podoba się? Zaobserwuj FEKALIA DIABŁA na Facebooku – to najlepsze podziękowanie!"));
         fbLink.setFont (Font (FontOptions (13.0f, Font::bold)), false, Justification::centred); fbLink.setColour (HyperlinkButton::textColourId, Colour (0xff6fa8ff));
         aboutBtn.setButtonText (eltlang::tr ("O wtyczce / prawa"));
-        aboutBtn.onClick = [] { AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, String::fromUTF8 ("NAPIERDALATOR™ – Eltron 100 (" ELTRON_VERSION ")"), eltlang::tr ("Wersja ") + ELTRON_VERSION + eltlang::tr (" – wersja testowa: mogą się zdarzyć błędy, a brzmienia mogą się jeszcze zmienić.\n\n") + eltlang::tr (eltskin::kRightsFull) +
+        aboutBtn.onClick = [] { AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, String::fromUTF8 ("NAPIERDALATOR™ – Eltron 100 (" ELTRON_VERSION ")"), eltlang::tr ("Wersja ") + ELTRON_VERSION + eltlang::tr (" – wersja stabilna.\n\n") + eltlang::tr (eltskin::kRightsFull) +
             "\n\n" + eltlang::tr (eltskin::kDedication) + "\n" + eltlang::tr (eltskin::kGreetings)); };
         for (auto* c : std::initializer_list<Component*> { &prevBtn, &nextBtn, &saveBtn, &delBtn, &irBtn, &fbLink, &aboutBtn }) addAndMakeVisible (c);
         refreshPresets(); presetBox.setSelectedId (proc.getCurrentProgram() + 1, dontSendNotification);
@@ -485,7 +490,7 @@ public:
         g.setColour (Colour (0xffa8a49a)); g.setFont (Font (FontOptions (11.0f)));
         g.setFont (Font (FontOptions (10.0f))); g.drawText (eltlang::tr (eltskin::kRightsShort) + eltlang::tr ("  •  freeware"), 16, 66, 336, 14, Justification::centredLeft);
         g.setColour (Colour (0xffff5a3c)); g.setFont (Font (FontOptions (12.0f, Font::bold)));
-        g.drawText (eltlang::tr ("WERSJA ") + ELTRON_VERSION + eltlang::tr (" – wersja testowa"), 340, 66, 206, 14, Justification::centredRight);
+        g.drawText (eltlang::tr ("WERSJA ") + ELTRON_VERSION, 340, 66, 206, 14, Justification::centredRight);
     }
     void resized() override
     {
@@ -580,13 +585,13 @@ private:
         users = UserPresets::names(); presetBox.clear (dontSendNotification);
         presetBox.addSectionHeading ("STAY BRUTAL"); presetBox.addItem (eltlang::tr (elt::kPresets[elt::kNumPresets - 1].name), elt::kNumPresets);
         presetBox.addSectionHeading (eltlang::tr ("NOKAUT"));
-        for (int i = elt::kNumDawPresets; i < elt::kNumDawPresets + 8; ++i) presetBox.addItem (eltlang::tr (elt::kPresets[i].name), i + 1);
+        for (int i = elt::kNumClassicPresets; i < elt::kNumClassicPresets + 8; ++i) presetBox.addItem (eltlang::tr (elt::kPresets[i].name), i + 1);
         presetBox.addSectionHeading (eltlang::tr ("KAPELE – mięsisty death metal"));
-        for (int i = elt::kNumDawPresets + 8; i < elt::kNumPresets - 1; ++i) presetBox.addItem (eltlang::tr (elt::kPresets[i].name), i + 1);
+        for (int i = elt::kNumClassicPresets + 8; i < elt::kNumPresets - 1; ++i) presetBox.addItem (eltlang::tr (elt::kPresets[i].name), i + 1);
         presetBox.addSectionHeading (eltlang::tr ("BAS – prawdziwa gitara basowa"));
         for (int i = 0; i < eltbass::kNumPresets; ++i) presetBox.addItem (eltlang::tr (eltbass::kPresets[i].name), elt::kNumPresets + i + 1);
         presetBox.addSectionHeading (eltlang::tr ("Klasyczne"));
-        for (int i = 0; i < elt::kNumDawPresets; ++i) presetBox.addItem (eltlang::tr (elt::kPresets[i].name), i + 1);
+        for (int i = 0; i < elt::kNumClassicPresets; ++i) presetBox.addItem (eltlang::tr (elt::kPresets[i].name), i + 1);
         if (users.size() > 0) { presetBox.addSectionHeading (eltlang::tr ("Własne")); for (int i = 0; i < users.size(); ++i) presetBox.addItem (users[i], 1000 + i); }
     }
     void choosePreset()
@@ -598,7 +603,7 @@ private:
     void step (int d)
     {
         // kolejnosc jak na liscie: najpierw NOKAUT, potem klasyczne
-        Array<int> order; order.add (elt::kNumPresets - 1); for (int i = elt::kNumDawPresets; i < elt::kNumPresets + eltbass::kNumPresets; ++i) if (i != elt::kNumPresets - 1) order.add (i); for (int i = 0; i < elt::kNumDawPresets; ++i) order.add (i);
+        Array<int> order; order.add (elt::kNumPresets - 1); for (int i = elt::kNumClassicPresets; i < elt::kNumPresets + eltbass::kNumPresets; ++i) if (i != elt::kNumPresets - 1) order.add (i); for (int i = 0; i < elt::kNumClassicPresets; ++i) order.add (i);
         int pos = order.indexOf (proc.getCurrentProgram()); pos = (pos + d + order.size()) % order.size();
         presetBox.setSelectedId (order[pos] + 1, sendNotificationSync);
     }

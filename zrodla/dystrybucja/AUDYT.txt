@@ -1,0 +1,55 @@
+NAPIERDALATOR™ – Eltron 100, wersja 1.0.0
+AUDYT BEZPIECZEŃSTWA I STABILNOŚCI (11.12.2026)
+
+CO TO JEST
+  Przegląd całego kodu wtyczki VST3 i osobnego programu oraz testy na celowo zepsutych danych.
+  Audyt wykonała sztuczna inteligencja (Claude) na polecenie autora. To nie jest certyfikat zewnętrznej firmy.
+
+CO PROGRAM ROBI NA TWOIM KOMPUTERZE
+  - Nie łączy się sam z internetem, nie wysyła żadnych danych, nie ma licznika ani telemetrii.
+    Jedyny wyjątek: kliknięcie linku "Zaobserwuj na Facebooku" otwiera stronę w Twojej przeglądarce.
+  - Zapisuje pliki tylko w folderze  %AppData%\NAPIERDALATOR Eltron 100  (własne brzmienia, język i wygląd,
+    a w osobnym programie także dziennik błędów) oraz ustawienia karty w  %AppData%\NAPIERDALATOR.settings.
+  - Dziennik błędów zawiera: wersję Windows, nazwę procesora, nazwy kart dźwiękowych i komunikaty błędów.
+    Zostaje na Twoim dysku. Nikt go nie dostaje, dopóki sam go nie wyślesz.
+  - Nie wymaga uprawnień administratora. Tylko plik ZAINSTALUJ_WTYCZKE.bat prosi o nie, bo kopiuje wtyczkę
+    do folderu  C:\Program Files\Common Files\VST3. Możesz też skopiować folder ręcznie.
+  - Nie instaluje sterowników ani usług, nie zmienia rejestru, nie uruchamia się sam z systemem.
+
+CO ZNALAZŁEM I NAPRAWIŁEM W WERSJI 1.0.0
+  1. POWAŻNE: błąd pamięci przy wczytywaniu uszkodzonego projektu albo presetu. Zepsute bajty w zapisanych
+     ustawieniach pedalboardu, korektora lub bramki mogły zamknąć program muzyczny razem z wtyczką.
+     Naprawa: zapis jest sprawdzany przed odczytem (rozmiar, poprawność tekstu), a z ustawień przechodzą
+     tylko cyfry i separatory.
+  2. ŚREDNIE: ścieżka do pliku IR zapisana w cudzym projekcie mogła wskazywać adres w sieci. Samo otwarcie
+     takiego projektu kazałoby Windowsowi połączyć się z obcym serwerem. Naprawa: wtyczka przyjmuje tylko
+     pliki dźwiękowe (wav, aif, flac) z dysku komputera, do 64 MB. Adresy sieciowe są odrzucane.
+  3. ŚREDNIE: bardzo długi plik IR mógł zająć cały procesor. Naprawa: plik jest przycinany do 2 sekund.
+  4. NISKIE: zepsute liczby w projekcie (nie-liczba, nieskończoność) mogły wyciszyć wtyczkę do ponownego
+     wczytania. Naprawa: taka wartość zamienia się na domyślną.
+  5. NISKIE: plik ZAINSTALUJ_WTYCZKE.bat źle działał, gdy folder miał w nazwie apostrof. Naprawione.
+  6. Program i wtyczka są teraz budowane z zabezpieczeniami Windows: CFG, ASLR, DEP i ochroną stosu.
+
+JAK TO BYŁO SPRAWDZANE (Linux, ten sam kod co na Windows)
+  - 273 testy automatyczne w wersji polskiej i 274 w angielskiej: 0 błędów.
+  - Te same testy pod czujnikami błędów pamięci (AddressSanitizer, UndefinedBehaviorSanitizer):
+    0 błędów w kodzie programu i 0 wycieków pamięci. Czujnik zgłosił 7 drobnych uwag wewnątrz biblioteki
+    JUCE (dekoder obrazków JPEG i kopiowanie zera bajtów); nie wpływają na działanie ani bezpieczeństwo.
+  - 1500 losowo uszkodzonych zapisów projektu, 933 zepsute teksty ustawień, zepsute pliki IR.
+  - 280 prób skrajnych i losowych ustawień wszystkich gałek i 23 kostek naraz, od 8 do 384 kHz.
+  - Zmiany ustawień w trakcie grania z drugiego wątku, bloki dźwięku większe niż zapowiedziane,
+    błędne dane od karty dźwiękowej, 3 minuty ciągłej pracy ze wszystkimi kostkami.
+  - Sprawdzenie gotowych plików .exe i .vst3 z Windows: z jakich funkcji systemu korzystają.
+
+CZEGO NIE DAŁO SIĘ SPRAWDZIĆ
+  - Testy szły na Linuksie. Na Windows program został zbudowany, ale nie był tam uruchamiany przez audytora.
+    Na Windows i karcie M-Audio AIR 192|4 sprawdzał go autor (wersja 0.9.15: gitarę słychać).
+  - Sterowniki ASIO to obcy kod producenta karty. Gdy sterownik zawiedzie, osobny program włącza
+    tryb bezpieczny, ale błędu w samym sterowniku naprawić nie może.
+  - Pliki nie mają podpisu cyfrowego (kosztuje kilkaset złotych rocznie), więc Windows SmartScreen może
+    przy pierwszym uruchomieniu pokazać ostrzeżenie "Nieznany wydawca". To normalne dla darmowych programów.
+    Pobieraj tylko ze strony autora i porównaj sumę kontrolną SHA-256 podaną na stronie pobierania.
+  - Biblioteka JUCE 8.0.12, na której zbudowano program, zawiera obsługę sieci i klawiatury, której program
+    nie używa do niczego poza własnym oknem. Znane luki JUCE (z 2021 r., rozpakowywanie ZIP) dotyczą wersji
+    starszych niż 6.1.5 i funkcji, której ten program nie używa.
+  - Żaden test nie daje stu procent pewności. Błędy zgłaszaj autorowi.

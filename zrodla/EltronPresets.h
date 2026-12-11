@@ -59,5 +59,5 @@ static const Preset kPresets[] = {
     // ---- STAY BRUTAL: najgrubsze brzmienie - ciemny walec Incantation + uderzenie i czytelnosc NOKAUT-ow, wlasna kolumna
     { "STAY BRUTAL – najgrubsza rzeźnia", 3, 8.8f, 7.5f, 5.0f, 5.5f, 5.0f, 4.4f, 4.0f, 5.5f, 11, 1, 3, 4.5f, 5.0f, 1.5f, 8.5f, 2.5f, 6.5f, 2 } };
 static const int kNumPresets = (int) (sizeof (kPresets) / sizeof (kPresets[0]));
-static const int kNumDawPresets = 19;
+static const int kNumClassicPresets = 19;
 } // namespace elt
