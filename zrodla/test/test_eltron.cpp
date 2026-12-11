@@ -897,8 +897,30 @@ int main (int argc, char** argv)
             check (eltupd::isNewer ("1.5.2", "1.5.1") && eltupd::isNewer ("2.0.0", "1.99.99") && ! eltupd::isNewer ("1.5.1", "1.5.1") && ! eltupd::isNewer ("1.5.0", "1.5.1"), "Nowa wersja: porownanie numerow");
             { bool bad = false; for (auto* t : { "", "abc", "1.5", "1.5.1.2", "9999.1.1", "1.5.1<script>", "-1.5.1", "1..1", "1.5.1 ; rm", "https://zle.example/1.5.9" }) bad = bad || eltupd::isNewer (t, "1.5.1") || eltupd::parseVersion (t) >= 0;
               check (! bad, "Nowa wersja: smieci zamiast numeru sa odrzucane"); }
-            { const File cf = eltupd::consentFile(); cf.deleteFile(); const int c0 = eltupd::consent(); eltupd::setConsent (true); const int c1 = eltupd::consent(); eltupd::setConsent (false); const int c2 = eltupd::consent(); cf.replaceWithText ("1; cos"); const int c3 = eltupd::consent(); cf.deleteFile();
-              check (c0 == -1 && c1 == 1 && c2 == 0 && c3 == -1, "Nowa wersja: bez zgody brak polaczenia (zgoda zapisywana: nie pytano/tak/nie)"); }
+            { const File cf = eltupd::consentFile(); cf.deleteFile(); const int c0 = eltupd::consent(); eltupd::setConsent (1); const int c1 = eltupd::consent(); eltupd::setConsent (0); const int c2 = eltupd::consent(); eltupd::setConsent (2); const int c4 = eltupd::consent(); cf.replaceWithText ("1; cos"); const int c3 = eltupd::consent(); cf.deleteFile();
+              check (c0 == -1 && c1 == 1 && c2 == 0 && c3 == -1 && c4 == 2, "Nowa wersja: bez zgody brak polaczenia (zgoda zapisywana: nie pytano/nie/powiadamiaj/instaluj)"); }
+            {   // autoaktualizacja: suma kontrolna, rozpakowanie paczki, podmiana pliku
+                const String good = "34dd1f279e5ef8ce5e64ef3e76bd035a7da6082d4c0a709d611e9b3d85537916";
+                check (eltupd::parseSum (good + "\n") == good && eltupd::parseSum (good.substring (1)).isEmpty() && eltupd::parseSum (good + "00").isEmpty() && eltupd::parseSum ("zz" + good.substring (2)).isEmpty() && eltupd::parseSum ("").isEmpty(), "Autoaktualizacja: suma ze strony musi miec dokladnie 64 znaki szesnastkowe");
+                { MemoryBlock mb ("abc", 3); check (eltupd::sha256 (mb) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "Autoaktualizacja: SHA-256 liczone poprawnie (wektor testowy abc)"); }
+                bool eo = eltupd::entryOk ("NAPIERDALATOR_Eltron100/Osobny program/NAPIERDALATOR Eltron 100.exe");
+                for (auto* t : { "", "../x.exe", "a/../../x", "/etc/passwd", "C:/Windows/x.dll", "a\\b.exe", "\\\\serwer\\x" }) eo = eo && ! eltupd::entryOk (t);
+                check (eo, "Autoaktualizacja: plik w paczce nie moze wyjsc poza folder (.., dysk, ukosnik)");
+                const File td = File::getSpecialLocation (File::tempDirectory).getChildFile ("eltron_upd_test"); td.deleteRecursively(); td.createDirectory();
+                auto makeZip = [&td] (const String& zipName, const StringArray& names) { const File zf = td.getChildFile (zipName); ZipFile::Builder b; for (auto& n : names) b.addEntry (new MemoryInputStream (String ("zawartosc pliku " + n + String::repeatedString (" x", 700)).toRawUTF8(), 1400, true), 5, n, Time::getCurrentTime()); FileOutputStream o (zf); b.writeToStream (o, nullptr); return zf; };
+                const File z1 = makeZip ("dobra.zip", { String (eltupd::kTop()) + "/" + eltupd::kExeInZip(), String (eltupd::kTop()) + "/" + eltupd::kVstInZip(), String (eltupd::kTop()) + "/CZYTAJ.txt" });
+                const File d1 = td.getChildFile ("wyj1"); const bool u1 = eltupd::unpack (z1, d1);
+                check (u1 && d1.getChildFile (eltupd::kTop()).getChildFile (eltupd::kExeInZip()).getSize() == 1400 && d1.getChildFile (eltupd::kTop()).getChildFile (eltupd::kVstInZip()).existsAsFile(), "Autoaktualizacja: poprawna paczka rozpakowuje sie w calosci");
+                const File z2 = makeZip ("zla.zip", { "ok.txt", "../ucieczka.txt" }); const File d2 = td.getChildFile ("wyj2"); const bool u2 = eltupd::unpack (z2, d2);
+                check (! u2 && ! td.getChildFile ("ucieczka.txt").exists() && ! d2.getChildFile ("ok.txt").exists(), "Autoaktualizacja: paczka z plikiem wychodzacym poza folder jest odrzucana w calosci");
+                { const File junk = td.getChildFile ("smieci.zip"); junk.replaceWithText ("to nie jest zip " + String::repeatedString ("q", 5000)); check (! eltupd::unpack (junk, td.getChildFile ("wyj3")), "Autoaktualizacja: uszkodzona paczka jest odrzucana"); }
+                const File cur = td.getChildFile ("program.exe"), fresh = td.getChildFile ("nowy.exe"); cur.replaceWithText ("STARA" + String::repeatedString ("s", 3000)); fresh.replaceWithText ("NOWA" + String::repeatedString ("n", 4000));
+                const bool s1 = eltupd::swapFile (cur, fresh); const bool newIn = cur.loadFileAsString().startsWith ("NOWA"), oldKept = td.getChildFile ("program.exe.stare").loadFileAsString().startsWith ("STARA");
+                eltupd::cleanOld (cur); check (s1 && newIn && oldKept && ! td.getChildFile ("program.exe.stare").exists(), "Autoaktualizacja: podmiana pliku (stary jako .stare, potem sprzatniety)");
+                const bool s2 = eltupd::swapFile (cur, td.getChildFile ("nie_ma.exe")); const File tiny = td.getChildFile ("maly.exe"); tiny.replaceWithText ("x"); const bool s3 = eltupd::swapFile (cur, tiny);
+                check (! s2 && ! s3 && cur.loadFileAsString().startsWith ("NOWA"), "Autoaktualizacja: przy bledzie dzialajacy plik zostaje nietkniety");
+                td.deleteRecursively();
+            }
             check (eltsplash::Splash::holdMs >= 3000, "Ekran powitalny trzyma sie co najmniej 3 sekundy (" + String (eltsplash::Splash::holdMs / 1000) + " s)");
             const Colour c1 = im.getPixelAt (400, 400), c2 = im.getPixelAt (20, 20); check (eltsplash::Splash::shownOnce() && c2.getBrightness() < 0.2f && im.isValid(), "Ekran powitalny pokazuje sie raz po uruchomieniu");
             if (argc > 9) { File o9 (argv[9]); o9.deleteFile(); PNGImageFormat pg; std::unique_ptr<OutputStream> s9 (o9.createOutputStream().release()); if (s9 != nullptr) pg.writeImageToStream (im, *s9); }

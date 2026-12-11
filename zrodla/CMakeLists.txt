@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Eltron100 VERSION 1.5.2)
+project(Eltron100 VERSION 1.5.3)
 set(CMAKE_CXX_STANDARD 17)
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")   # /MT: program dziala bez instalowania bibliotek VC++
@@ -39,7 +39,7 @@ if(MSVC)
     # /DEBUG + /Zi: obok programu powstaje plik .pdb (mapa kodu). Nie trafia do paczki; sluzy autorowi do odczytania "miejsca" ze zgloszenia bledu.
     target_link_options(Eltron100 PUBLIC /guard:cf /DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA /DEBUG /OPT:REF /OPT:ICF "/PDBALTPATH:%_PDB%")
 endif()
-target_link_libraries(Eltron100 PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+target_link_libraries(Eltron100 PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_cryptography juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 
 # Testy (Linux): cmake -DELTRON_TESTS=ON ; cel EltronTest
 option(ELTRON_TESTS "Buduj testy" OFF)
@@ -48,5 +48,5 @@ if(ELTRON_TESTS)
     target_sources(EltronTest PRIVATE test/test_eltron.cpp)
     target_include_directories(EltronTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_compile_definitions(EltronTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_PLUGINHOST_VST3=1 JUCE_STANDALONE_APPLICATION=1)
-    target_link_libraries(EltronTest PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+    target_link_libraries(EltronTest PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_cryptography juce::juce_recommended_config_flags)
 endif()

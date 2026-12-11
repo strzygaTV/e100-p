@@ -3,13 +3,13 @@
 > 🇬🇧 **ENGLISH:** free death metal guitar amp, VST3 plugin + standalone program for Windows 10/11 (64-bit). The plugin has an English version (button "Language / skin"), a modern skin, a pedalboard with 23 stompboxes (overdrive, distortion, fuzz, Swedish saw, octaver, harmonizer, flanger, phaser, tape echo, reverbs and more) a limiter and, since 1.5, a **drum machine** (step grid, plays MIDI files, built-in kits or your own VST3 drum plugin). **[DOWNLOAD the ZIP](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100.zip)**, unpack it and read `README_EN.txt`.
 
 **Wzmacniacz gitarowy do death metalu z automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit).**
-**WERSJA 1.5.2** – z automatem perkusyjnym, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
+**WERSJA 1.5.3** – z automatem perkusyjnym, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
 
 by **Ron Cyanide / FEKALIA DIABŁA**
 
 ## ⬇️ [POBIERZ: NAPIERDALATOR_Eltron100.zip](https://github.com/strzygaTV/e100-p/raw/main/NAPIERDALATOR_Eltron100.zip)
 
-Suma kontrolna SHA-256 pliku ZIP: `34dd1f279e5ef8ce5e64ef3e76bd035a7da6082d4c0a709d611e9b3d85537916`
+Suma kontrolna SHA-256 pliku ZIP: `e16473cee8ce941d5e3efc2393770d392249706a44cae1c760ddea028964ddb4`
 
 Gotowe do użycia, niczego nie trzeba kompilować.
 
@@ -84,10 +84,17 @@ Program niczego nie wysyła sam. Jeśli się wysypie, przy następnym uruchomien
 
 ## Nowe wersje i internet
 
-Przy pierwszym uruchomieniu program pyta, czy może sprawdzać, czy jest nowa wersja. Jeśli się zgodzisz, przy starcie pobiera z tej strony jeden mały plik z numerem wersji (`wersja.txt`). GitHub widzi przy tym adres IP komputera, jak każda strona w internecie. Program niczego o Tobie nie wysyła i niczego sam nie instaluje: pokazuje informację i przycisk „Pobierz”. Wyłączysz to pod przyciskiem „Język / wygląd”. Bez zgody program w ogóle nie łączy się z internetem.
+Przy pierwszym uruchomieniu program pyta, co ma robić z nowymi wersjami:
+
+- **Tak, aktualizuj** – program sam pobiera nową wersję z tej strony, sprawdza jej sumę kontrolną i podmienia swój plik. Nowa wersja działa po ponownym uruchomieniu. Wtyczka w chronionym folderze Windows potrzebuje zgody administratora, więc program pokaże wtedy przycisk „Zainstaluj”.
+- **Tylko powiadamiaj** – program tylko powie, że jest nowa wersja, i pokaże przycisk „Pobierz”.
+- **Nie** – program w ogóle nie łączy się z internetem.
+
+Program niczego o Tobie nie wysyła. GitHub widzi przy pobieraniu adres IP komputera, jak każda strona w internecie. Wybór zmienisz pod przyciskiem „Język / wygląd”. Sama aktualizacja działa od wersji 1.5.3; starsze wersje trzeba raz pobrać ręcznie.
 
 ## Historia wersji
 
+- **1.5.3** (11.12.2026) – autoaktualizacja (tylko za zgodą), własny znak „UNITROS ELTRUS” na wzmacniaczu i kolumnie.
 - **1.5.2** (11.12.2026) – zdjęcie autora bez ramki: wygląda jak podarta, zniszczona kartka z ksero.
 - **1.5.1** (11.12.2026) – ekran powitalny widać pełne 5 sekund, portret autora także w oknie „O wtyczce / prawa” i w zgłoszeniu błędu, sprawdzanie nowej wersji przez internet (tylko za zgodą).
 - **1.5.0** (11.12.2026) – **automat perkusyjny** (siatka, pliki MIDI, wbudowane bębny albo własna wtyczka VST3), zgłaszanie błędów z kodem, ekran powitalny. Wzmacniacz i brzmienia bez zmian.

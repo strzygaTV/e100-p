@@ -8,8 +8,12 @@ CO TO JEST
 CO PROGRAM ROBI NA TWOIM KOMPUTERZE
   - Nie wysyła żadnych danych, nie ma licznika ani telemetrii. Z internetem łączy się tylko w jednym celu
     i tylko za zgodą (pytanie przy pierwszym uruchomieniu, od 1.5.1): pobiera ze strony programu na GitHubie
-    jeden mały plik z numerem najnowszej wersji. Przyjmuje z niego wyłącznie numer w postaci 1.2.3. Sam niczego
-    nie pobiera ani nie instaluje. Bez zgody nie łączy się wcale.
+    jeden mały plik z numerem najnowszej wersji. Przyjmuje z niego wyłącznie numer w postaci 1.2.3.
+    Od 1.5.3, jeśli użytkownik wybierze „Tak, aktualizuj”, program pobiera też nową paczkę z tej samej strony
+    (stały adres, https), sprawdza jej sumę SHA-256 z sumą podaną na stronie, rozpakowuje ją z limitami
+    (pliki nie mogą wyjść poza folder) i podmienia swój plik; przy każdym błędzie nic nie zmienia.
+    Ograniczenie, uczciwie: program nie ma podpisu cyfrowego, więc bezpieczeństwo autoaktualizacji opiera się
+    na bezpieczeństwie konta autora na GitHubie, tak samo jak przy ręcznym pobieraniu. Bez zgody nie łączy się wcale.
     Wyjątki, zawsze po Twoim kliknięciu: link "Zaobserwuj na Facebooku" i "Otwórz zgłoszenie" (błąd) otwierają stronę
     w Twojej przeglądarce.
   - Zapisuje pliki tylko w folderze  %AppData%\NAPIERDALATOR Eltron 100  (własne brzmienia, język i wygląd,

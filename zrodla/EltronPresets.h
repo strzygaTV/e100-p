@@ -17,7 +17,7 @@ static const Preset kPresets[] = {
     { "Amerykański death metal – Morrisound (Scott Burns)", 3, 8.0f, 5.5f, 3.5f, 6.5f, 6.5f, 5.0f, 4.0f, 7.5f, 0 },
     { "Amerykański death – Immolation / Autopsy", 3, 7.5f, 7.5f, 5.5f, 3.5f, 3.0f, 5.0f, 3.0f, 3.0f, 2 },
     { "War metal – Blasphemy / Vasaeleth", 4, 10.0f, 3.5f, 6.0f, 8.5f, 8.0f, 5.0f, 3.0f, 7.0f, 1 },
-    { "Eltron 100 – brzmienie Unitry (PRL, tranzystor)", 5, 4.5f, 7.0f, 5.0f, 6.5f, 4.0f, 6.6f, 1.0f, 1.0f, 5 },
+    { "Eltron 100 – brzmienie Unitrosa (PRL, tranzystor)", 5, 4.5f, 7.0f, 5.0f, 6.5f, 4.0f, 6.6f, 1.0f, 1.0f, 5 },
     { "Zespół: Incantation (Onward to Golgotha)", 3, 8.0f, 7.5f, 4.5f, 4.0f, 3.5f, 5.0f, 3.0f, 3.0f, 6 },
     { "Zespół: Morbid Angel (Altars / Blessed Are the Sick)", 2, 9.0f, 6.0f, 5.0f, 6.5f, 6.0f, 5.0f, 3.0f, 6.0f, 0 },
     { "Zespół: Vader (Necropolis / De Profundis)", 3, 8.5f, 6.5f, 5.0f, 6.0f, 6.0f, 5.0f, 3.0f, 7.0f, 0 },

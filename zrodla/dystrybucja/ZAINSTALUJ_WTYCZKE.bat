@@ -10,18 +10,21 @@ if errorlevel 1 (
     exit /b
 )
 echo.
-echo ===== NAPIERDALATOR - Eltron 100 (1.0) =====
+echo ===== NAPIERDALATOR - Eltron 100 =====
 echo by Ron Cyanide / FEKALIA DIABLA
 echo.
 if not exist "Wtyczka VST3\NAPIERDALATOR.vst3" goto brak
 if "%CommonProgramFiles%"=="" goto blad
 set "CEL=%CommonProgramFiles%\VST3"
 if not exist "%CEL%" mkdir "%CEL%"
-if exist "%CEL%\NAPIERDALATOR.vst3" rmdir /s /q "%CEL%\NAPIERDALATOR.vst3"
+rem Stara wtyczka moze byc wlasnie uzywana przez program muzyczny: wtedy dostaje koncowke .stare, a nowa wchodzi na jej miejsce.
+set "BIN=%CEL%\NAPIERDALATOR.vst3\Contents\x86_64-win"
+if exist "%BIN%\NAPIERDALATOR.vst3.stare" del /q "%BIN%\NAPIERDALATOR.vst3.stare" >nul 2>&1
+if exist "%BIN%\NAPIERDALATOR.vst3" ren "%BIN%\NAPIERDALATOR.vst3" "NAPIERDALATOR.vst3.stare" >nul 2>&1
 xcopy /e /i /q /y "Wtyczka VST3\NAPIERDALATOR.vst3" "%CEL%\NAPIERDALATOR.vst3" >nul
 if errorlevel 1 goto blad
 echo GOTOWE. Wtyczka skopiowana do: %CEL%\NAPIERDALATOR.vst3
-echo Teraz otworz swoj program muzyczny (Reaper, Cubase, FL Studio...) i przeskanuj wtyczki. Szukaj nazwy NAPIERDALATOR.
+echo Teraz otworz (albo uruchom ponownie) swoj program muzyczny (Reaper, Cubase, FL Studio...) i przeskanuj wtyczki. Szukaj nazwy NAPIERDALATOR.
 echo.
 pause
 exit /b 0

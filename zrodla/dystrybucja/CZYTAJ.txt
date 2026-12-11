@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltron 100
 wzmacniacz gitarowy do death metalu z pedalboardem i automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit)
-WERSJA 1.5.2 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
+WERSJA 1.5.3 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
 
 KTO JEST KTO
   Pomysł, koncepcja, brzmienia, nazwy, testy:  Ron Cyanide / FEKALIA DIABŁA
@@ -121,11 +121,17 @@ UCZCIWIE
   - Grafika to render komputerowy, nie zdjęcie prawdziwego sprzętu. Eltron 100 w nazwie to ukłon w stronę
     polskich wzmacniaczy z czasów PRL.
   - Wygląd nawiązuje do polskiego wzmacniacza Eltron 100 z lat 70./80. jako hołd. Grafika jest narysowana
-    od zera (render komputerowy), to nie są zdjęcia. Nazwy i znaki UNITRA, ELTRA, Eltron należą do swoich
-    właścicieli; program nie jest z nimi powiązany ani przez nich firmowany.
+    od zera (render komputerowy), to nie są zdjęcia. Znak na obudowie „UNITROS ELTRUS” jest własny, zmyślony.
+    Program nie jest powiązany z żadnym producentem sprzętu ani przez żadnego firmowany.
   - Zbudowano na bibliotece JUCE 8 (Raw Material Software). VST jest znakiem towarowym Steinberg Media Technologies GmbH.
 
 HISTORIA WERSJI
+  1.5.3 (11.12.2026) – własny znak „UNITROS ELTRUS” na wzmacniaczu i kolumnie.
+          AUTOAKTUALIZACJA (tylko za zgodą): przy pierwszym uruchomieniu wybierasz „Tak, aktualizuj”, „Tylko powiadamiaj”
+          albo „Nie”. Przy „Tak” program sam pobiera nową wersję ze strony programu na GitHubie, sprawdza jej sumę
+          kontrolną i podmienia swój plik; nowa wersja działa po ponownym uruchomieniu. Wtyczka w chronionym folderze
+          Windows wymaga zgody administratora, więc program pokaże wtedy przycisk „Zainstaluj”. Zmiana wyboru:
+          przycisk „Język / wygląd”. Wersje starsze niż 1.5.3 nie potrafią się same zaktualizować.
   1.5.2 (11.12.2026) – zdjęcie autora bez ramki: wygląda jak podarta, zniszczona kartka z ksero.
   1.5.1 (11.12.2026) – ekran powitalny widać pełne 5 sekund; portret autora (Ron Cyanide) także w oknie „O wtyczce / prawa”
           i w oknie zgłoszenia błędu.

@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltron 100
 guitar and bass amp for death metal: VST3 plugin + standalone program (Windows 10/11, 64-bit)
-VERSION 1.5.2 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
+VERSION 1.5.3 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
 
 WHO IS WHO
   Idea, concept, tones, names, testing:  Ron Cyanide / FEKALIA DIABŁA (Poland)
@@ -16,6 +16,11 @@ LANGUAGE AND SKIN
   On a non-Polish Windows the plugin starts in English. To change it, click "Language / skin" in the top right corner:
   Polski / English, and the skin: "Eltron 100" (looks like the real amp) or "modern" (flat, dark).
   The skin changes at once. The language changes after you reopen the plugin window (standalone: after a restart).
+
+NEW IN 1.5.3: AUTO-UPDATE (only with your consent). On first start choose "Yes, update", "Only notify me" or "No".
+With "Yes" the program downloads a new version from its GitHub page, verifies its checksum and replaces its own
+file; the new version runs after a restart. A plugin in the protected Windows plugin folder needs administrator
+permission, so the program shows an "Install" button. Change it under "Language / skin".
 
 NEW IN 1.5.1: the splash screen stays for a full 5 seconds; the author's portrait is also shown in the
 "About / rights" window. UPDATE CHECK: on first start the program asks whether it may check on the internet

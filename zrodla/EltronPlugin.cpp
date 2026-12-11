@@ -25,7 +25,7 @@
 #endif
 using namespace juce;
 #ifndef ELTRON_VERSION
- #define ELTRON_VERSION "1.5.2"
+ #define ELTRON_VERSION "1.5.3"
 #endif
 
 static StringArray namesOf (const char* const* arr, int n) { StringArray s; for (int i = 0; i < n; ++i) s.add (eltlang::tr (arr[i])); return s; }
@@ -422,12 +422,13 @@ public:
             PopupMenu m; m.setLookAndFeel (&laf);
             m.addItem (1, String::fromUTF8 ("Polski"), true, chosenLang == eltlang::langPl); m.addItem (2, "English", true, chosenLang == eltlang::langEn); m.addSeparator();
             m.addItem (3, eltlang::tr ("Wygląd: Eltron 100 (jak prawdziwy)"), true, eltlang::skin() == eltlang::skinEltron); m.addItem (4, eltlang::tr ("Wygląd: nowoczesny"), true, eltlang::skin() == eltlang::skinModern);
-            m.addSeparator(); m.addItem (5, eltlang::tr ("Sprawdzaj przy starcie, czy jest nowa wersja (internet)"), true, eltupd::consent() == 1); m.addItem (6, eltlang::tr ("Sprawdź teraz, czy jest nowa wersja"));
+            m.addSeparator(); m.addItem (5, eltlang::tr ("Sprawdzaj przy starcie, czy jest nowa wersja (internet)"), true, eltupd::consent() >= 1); m.addItem (7, eltlang::tr ("Instaluj nowe wersje automatycznie"), true, eltupd::consent() == 2); m.addItem (6, eltlang::tr ("Sprawdź teraz, czy jest nowa wersja"));
             Component::SafePointer<EltronEditor> safe (this);
             m.showMenuAsync (PopupMenu::Options().withTargetComponent (&optBtn), [safe] (int r)
             {
                 if (safe == nullptr || r == 0) return;
-                if (r == 5) { eltupd::setConsent (eltupd::consent() != 1); return; }
+                if (r == 5) { eltupd::setConsent (eltupd::consent() >= 1 ? 0 : 1); return; }
+                if (r == 7) { eltupd::setConsent (eltupd::consent() == 2 ? 1 : 2); return; }
                 if (r == 6) { safe->checkUpdate (true); return; }
                 if (r == 3 || r == 4) { eltlang::skinRef() = r == 4 ? eltlang::skinModern : eltlang::skinEltron; eltlang::save(); safe->repaint(); return; }
                 const int nl = r == 2 ? eltlang::langEn : eltlang::langPl; if (nl == safe->chosenLang) return;
@@ -491,21 +492,46 @@ public:
             if (safe == nullptr) return;
             if (v.isEmpty()) { if (manual) AlertWindow::showMessageBoxAsync (MessageBoxIconType::WarningIcon, "NAPIERDALATOR", eltlang::tr ("Nie udało się połączyć ze stroną programu. Sprawdź internet i spróbuj później.")); return; }
             if (! eltupd::isNewer (v, ELTRON_VERSION)) { if (manual) AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, "NAPIERDALATOR", eltlang::tr ("Masz najnowszą wersję: ") + ELTRON_VERSION); return; }
-            AlertWindow::showAsync (MessageBoxOptions().withIconType (MessageBoxIconType::InfoIcon).withTitle ("NAPIERDALATOR")
-                                        .withMessage (eltlang::tr ("Jest nowa wersja: ") + v + eltlang::tr (". Masz: ") + ELTRON_VERSION + eltlang::tr (".\n\nProgram niczego sam nie pobiera ani nie instaluje. „Pobierz” otwiera stronę programu w przeglądarce."))
-                                        .withButton (eltlang::tr ("Pobierz")).withButton (eltlang::tr ("Później")).withAssociatedComponent (safe.getComponent()),
-                                    [] (int r) { if (r == 1) URL (eltupd::downloadUrl()).launchInDefaultBrowser(); });
+            if (eltupd::consent() == 2) safe->installUpdate (v); else safe->offerUpdate (v);
+        });
+    }
+    void offerUpdate (const String& v)
+    {
+        AlertWindow::showAsync (MessageBoxOptions().withIconType (MessageBoxIconType::InfoIcon).withTitle ("NAPIERDALATOR")
+                                    .withMessage (eltlang::tr ("Jest nowa wersja: ") + v + eltlang::tr (". Masz: ") + ELTRON_VERSION + eltlang::tr (".\n\n„Pobierz” otwiera stronę programu w przeglądarce."))
+                                    .withButton (eltlang::tr ("Pobierz")).withButton (eltlang::tr ("Później")).withAssociatedComponent (this),
+                                [] (int r) { if (r == 1) URL (eltupd::downloadUrl()).launchInDefaultBrowser(); });
+    }
+    // Samodzielna instalacja (zgoda poziomu 2): pobranie paczki ze strony programu, sprawdzenie sumy SHA-256, podmiana pliku. Kazdy blad = zwykla informacja.
+    void installUpdate (const String& v)
+    {
+        if (installer.busy()) return; Component::SafePointer<EltronEditor> safe (this);
+        installer.start (v, File::getSpecialLocation (File::currentExecutableFile), [safe, v] (eltupd::Installer::Result r, File dir)
+        {
+            if (safe == nullptr) return;
+            if (r == eltupd::Installer::installed) { AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, "NAPIERDALATOR", eltlang::tr ("Zainstalowano nową wersję: ") + v + eltlang::tr (".\n\nZacznie działać po ponownym uruchomieniu programu (wtyczka: po ponownym uruchomieniu programu muzycznego).")); return; }
+            if (r == eltupd::Installer::needAdmin)
+            {
+                const File bat = dir.getChildFile (eltupd::kTop()).getChildFile ("ZAINSTALUJ_WTYCZKE.bat");
+                AlertWindow::showAsync (MessageBoxOptions().withIconType (MessageBoxIconType::InfoIcon).withTitle ("NAPIERDALATOR")
+                                            .withMessage (eltlang::tr ("Nowa wersja wtyczki jest pobrana: ") + v + eltlang::tr (".\n\nFolder wtyczek Windows jest chroniony, więc przy instalacji Windows zapyta o zgodę administratora. Nowa wersja zacznie działać po ponownym uruchomieniu programu muzycznego."))
+                                            .withButton (eltlang::tr ("Zainstaluj")).withButton (eltlang::tr ("Później")).withAssociatedComponent (safe.getComponent()),
+                                        [bat] (int k) { if (k == 1 && bat.existsAsFile()) bat.startAsProcess(); });
+                return;
+            }
+            safe->offerUpdate (v);
         });
     }
     void startupUpdate()
     {
         if (eltupd::startupDone()) return; eltupd::startupDone() = true;
-        const int c = eltupd::consent(); if (c == 1) { checkUpdate (false); return; } if (c == 0) return;
+        eltupd::cleanOld (File::getSpecialLocation (File::currentExecutableFile));         // sprzatanie po poprzedniej aktualizacji
+        const int c = eltupd::consent(); if (c >= 1) { checkUpdate (false); return; } if (c == 0) return;
         Component::SafePointer<EltronEditor> safe (this);
         AlertWindow::showAsync (MessageBoxOptions().withIconType (MessageBoxIconType::QuestionIcon).withTitle (eltlang::tr ("Nowe wersje"))
-                                    .withMessage (eltlang::tr ("Czy program może przy uruchomieniu sprawdzać w internecie, czy jest nowa wersja?\n\nPobiera wtedy jeden mały plik z numerem wersji ze strony programu na GitHubie. Niczego o Tobie nie wysyła. GitHub, jak każda strona w internecie, widzi przy tym adres IP komputera.\n\nMożna to zmienić w każdej chwili pod przyciskiem „Język / wygląd”. Bez zgody program w ogóle nie łączy się z internetem."))
-                                    .withButton (eltlang::tr ("Tak, sprawdzaj")).withButton (eltlang::tr ("Nie")).withAssociatedComponent (this),
-                                [safe] (int r) { eltupd::setConsent (r == 1); if (r == 1 && safe != nullptr) safe->checkUpdate (false); });
+                                    .withMessage (eltlang::tr ("Czy program może sam pobierać i instalować nowe wersje?\n\nPrzy uruchomieniu sprawdza wtedy na stronie programu na GitHubie, czy jest nowa wersja, pobiera ją stamtąd i instaluje. Niczego o Tobie nie wysyła. GitHub, jak każda strona w internecie, widzi przy tym adres IP komputera.\n\n„Tylko powiadamiaj” = program tylko powie, że jest nowa wersja. „Nie” = program w ogóle nie łączy się z internetem.\n\nMożna to zmienić w każdej chwili pod przyciskiem „Język / wygląd”."))
+                                    .withButton (eltlang::tr ("Tak, aktualizuj")).withButton (eltlang::tr ("Tylko powiadamiaj")).withButton (eltlang::tr ("Nie")).withAssociatedComponent (this),
+                                [safe] (int r) { const int lvl = r == 1 ? 2 : (r == 2 ? 1 : 0); eltupd::setConsent (lvl); if (lvl > 0 && safe != nullptr) safe->checkUpdate (false); });
     }
     // Okno zgloszenia bledu: pokazuje kod i dokladnie to, co zostanie wyslane. Wysylka tylko po kliknieciu uzytkownika.
     static void showReport (const eltlog::Report& rp, const String& title, Component* parent)
@@ -519,7 +545,7 @@ public:
         aw->enterModalState (true, ModalCallbackFunction::create ([rp, aw, por] (int r)
             { if (r == 1) URL (eltlog::issueUrl (rp)).launchInDefaultBrowser(); else if (r == 2) SystemClipboard::copyTextToClipboard (rp.text); aw->removeCustomComponent (0); delete por; }), true);
     }
-    ~EltronEditor() override { stopTimer(); updater.cancel(); eqWin.reset(); tunerWin.reset(); gateWin.reset(); pedalWin.reset(); drumWin.reset(); splash.reset(); setLookAndFeel (nullptr); }
+    ~EltronEditor() override { stopTimer(); updater.cancel(); installer.cancel(); eqWin.reset(); tunerWin.reset(); gateWin.reset(); pedalWin.reset(); drumWin.reset(); splash.reset(); setLookAndFeel (nullptr); }
 
     void paint (Graphics& g) override
     {
@@ -693,7 +719,7 @@ private:
     }
 
     EltronProcessor& proc; eltskin::KnobLAF laf;
-    ComboBox modelBox, boostBox, cabBox, mic1Box, mic2Box, presetBox; TextButton prevBtn, nextBtn, saveBtn, delBtn, irBtn, aboutBtn, audioBtn, eqBtn, tunerBtn, bassBtn, gateBtn, optBtn; int chosenLang = eltlang::lang(); std::unique_ptr<eltgate::GateWindow> gateWin; std::unique_ptr<eltsplash::Splash> splash; eltupd::Checker updater; TextButton pedalBtn, drumBtn; std::unique_ptr<eltdrumui::DrumWindow> drumWin; std::unique_ptr<eltpedal::PedalWindow> pedalWin; ComboBox bHeadBox, bCabBox; Slider bk[10];
+    ComboBox modelBox, boostBox, cabBox, mic1Box, mic2Box, presetBox; TextButton prevBtn, nextBtn, saveBtn, delBtn, irBtn, aboutBtn, audioBtn, eqBtn, tunerBtn, bassBtn, gateBtn, optBtn; int chosenLang = eltlang::lang(); std::unique_ptr<eltgate::GateWindow> gateWin; std::unique_ptr<eltsplash::Splash> splash; eltupd::Checker updater; eltupd::Installer installer; TextButton pedalBtn, drumBtn; std::unique_ptr<eltdrumui::DrumWindow> drumWin; std::unique_ptr<eltpedal::PedalWindow> pedalWin; ComboBox bHeadBox, bCabBox; Slider bk[10];
     std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> bAtt[10]; std::unique_ptr<AudioProcessorValueTreeState::ComboBoxAttachment> aBHead, aBCab; std::unique_ptr<AudioProcessorValueTreeState::ButtonAttachment> aBass;
     bool bassShown = false; int shownBCab = -1; float shownBMic = -1; std::unique_ptr<elteq::EqWindow> eqWin; std::unique_ptr<elttuner::TunerWindow> tunerWin; bool standalone = false; float vuShown = 0.0f; HyperlinkButton fbLink;
     Slider knob[14]; std::unique_ptr<AudioProcessorValueTreeState::SliderAttachment> att[14];

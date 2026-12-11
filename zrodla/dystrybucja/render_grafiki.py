@@ -200,8 +200,8 @@ EX = 318
 el = text_mask('eltron 100', RIGHT, 31, EX, HY + 37, 'lm'); print('eltron w', (np.where(el.max(0) > 0.5)[0].max()) / S)
 silk = np.maximum(silk, el)
 silk = np.maximum(silk, 0.85 * text_mask('WZMACNIACZ GITAROWY  •  BY RON CYANIDE / FEKALIA DIABŁA', SANSB, 6.6, EX + 2, HY + 61, 'lm'))
-# znak UNITRA ELTRA (uproszczony emblemat: kwadrat z litera U i paskami)
-def unitra(mask, x, y, s, small=True):
+# znak UNITROS ELTRUS (wlasny, uproszczony emblemat: kwadrat z litera U i paskami)
+def znak(mask, x, y, s, small=True):
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
     q = lambda v: int(round(v * S))
     d.rounded_rectangle([q(x), q(y), q(x + s), q(y + s)], radius=q(s * 0.14), outline=255, width=max(1, q(s * 0.09)))
@@ -211,10 +211,10 @@ def unitra(mask, x, y, s, small=True):
     for k in range(3):
         yy0 = y + s * (0.22 + 0.14 * k); d.line([(q(x + s * 0.20), q(yy0)), (q(x + s * 0.40), q(yy0))], fill=255, width=max(1, q(s * 0.07)))
     a = np.asarray(m, np.float32) / 255.0
-    a = np.maximum(a, text_mask('UNITRA', SANSB, s * 0.62, x + s * 1.25, y + s * 0.34, 'lm'))
-    a = np.maximum(a, text_mask('ELTRA', SANS, s * 0.40, x + s * 1.9, y + s * 0.86, 'lm'))
+    a = np.maximum(a, text_mask('UNITROS', SANSB, s * 0.62, x + s * 1.25, y + s * 0.34, 'lm'))
+    a = np.maximum(a, text_mask('ELTRUS', SANS, s * 0.40, x + s * 1.9, y + s * 0.86, 'lm'))
     return np.maximum(mask, a)
-silk = unitra(silk, 500, HY + 24, 19)
+silk = znak(silk, 500, HY + 24, 19)
 # opisy miernika i wylacznikow
 VX, VY, VW, VH = 592, HY + 21, 84, 37
 silk = np.maximum(silk, 0.9 * text_mask('KONTROLA MOCY', SANSB, 5.6, VX + VW / 2, VY + VH + 7, 'mm'))
@@ -291,7 +291,7 @@ alu = alu * (1.10 - 0.25 * (yy - TYb * S) / (THb * S))[..., None]
 alu += (0.10 * np.exp(-((xx - (TXb + TWb * 0.3) * S + (yy - TYb * S) * 0.8) / (30 * S)) ** 2))[..., None]
 img = drop_shadow(img, mT, 0, 1 * S, 1.5 * S, 0.5)
 img = composite(img, alu, fblur(mT, 0.5))
-bt = unitra(np.zeros((H, W), np.float32), TXb + 8, TYb + 8, 22)
+bt = znak(np.zeros((H, W), np.float32), TXb + 8, TYb + 8, 22)
 img = composite(img, np.array([0.03, 0.03, 0.035]), bt * 0.95)
 RED = np.array([0.46, 0.13, 0.10])
 sm = text_mask('Eltron', ALLURA, 39, TXb + 92, TYb + THb / 2 + 1, 'lm')

@@ -60,7 +60,7 @@ static const AmpModel kAmpModels[kNumModels] = {
     { "High gain",           3, 13.0f, 0.80f, -1.0f, 600.0f, true  },
     { "Brutal Death",        4, 20.0f, 0.75f, -3.0f, 500.0f, true  },
     { "Buzzsaw (szwedzka piła)", 3, 18.0f, 0.70f, -4.0f, 650.0f, false },
-    { "Eltron 100 (Unitra, tranzystorowy)", 1, 2.5f, 1.00f, 1.0f, 1500.0f, false },
+    { "Eltron 100 (Unitros, tranzystorowy)", 1, 2.5f, 1.00f, 1.0f, 1500.0f, false },
     { "NOKAUT (death, ciasny i mięsisty)", 3, 16.0f, 0.78f, -1.5f, 750.0f, true } };
 
 //==============================================================================
