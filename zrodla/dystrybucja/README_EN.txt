@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltron 100
 guitar and bass amp for death metal: VST3 plugin + standalone program (Windows 10/11, 64-bit)
-VERSION 1.5.1 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
+VERSION 1.5.2 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
 
 WHO IS WHO
   Idea, concept, tones, names, testing:  Ron Cyanide / FEKALIA DIABŁA (Poland)

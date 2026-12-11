@@ -25,7 +25,7 @@
 #endif
 using namespace juce;
 #ifndef ELTRON_VERSION
- #define ELTRON_VERSION "1.5.1"
+ #define ELTRON_VERSION "1.5.2"
 #endif
 
 static StringArray namesOf (const char* const* arr, int n) { StringArray s; for (int i = 0; i < n; ++i) s.add (eltlang::tr (arr[i])); return s; }
