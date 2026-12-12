@@ -1,15 +1,15 @@
 # NAPIERDALATOR™ – Eltronus
 
-> 🇬🇧 **ENGLISH:** free death metal guitar amp, VST3 plugin + standalone program for Windows 10/11 (64-bit). The plugin has an English version (button "Language / skin"), a modern skin, a pedalboard with 23 stompboxes (overdrive, distortion, fuzz, Swedish saw, octaver, harmonizer, flanger, phaser, tape echo, reverbs and more) a limiter and, since 1.5, a **drum machine** (step grid, plays MIDI files, built-in kits or your own VST3 drum plugin). **[DOWNLOAD the ZIP](https://github.com/strzygaTV/eltronus/releases/download/v1.6.1/NAPIERDALATOR_Eltronus_1.6.1.zip)**, unpack it and read `README_EN.txt`.
+> 🇬🇧 **ENGLISH:** free death metal guitar amp, VST3 plugin + standalone program for Windows 10/11 (64-bit). The plugin has an English version (button "Language / skin"), a modern skin, a pedalboard with 23 stompboxes (overdrive, distortion, fuzz, Swedish saw, octaver, harmonizer, flanger, phaser, tape echo, reverbs and more) a limiter and, since 1.5, a **drum machine** (step grid, plays MIDI files, built-in kits or your own VST3 drum plugin). **[DOWNLOAD the ZIP](https://github.com/strzygaTV/eltronus/releases/download/v1.6.2/NAPIERDALATOR_Eltronus_1.6.2.zip)**, unpack it and read `README_EN.txt`.
 
 **Wzmacniacz gitarowy do death metalu z automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit).**
-**WERSJA 1.6.1** – z automatem perkusyjnym, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
+**WERSJA 1.6.2** – z automatem perkusyjnym, po audycie bezpieczeństwa ([AUDYT.txt](zrodla/dystrybucja/AUDYT.txt)). Bezpłatny, otwarty kod (GNU GPL 3).
 
 by **Ron Cyanide / FEKALIA DIABŁA**
 
-## ⬇️ [POBIERZ: NAPIERDALATOR_Eltronus_1.6.1.zip](https://github.com/strzygaTV/eltronus/releases/download/v1.6.1/NAPIERDALATOR_Eltronus_1.6.1.zip)
+## ⬇️ [POBIERZ: NAPIERDALATOR_Eltronus_1.6.2.zip](https://github.com/strzygaTV/eltronus/releases/download/v1.6.2/NAPIERDALATOR_Eltronus_1.6.2.zip)
 
-Suma kontrolna SHA-256 pliku ZIP: `fca53929c3b55eec7a0a01f3e1c0a39611f91fc442db56a5aca32ab0208c29b5`
+Suma kontrolna SHA-256 pliku ZIP: `dc50db90daa56c94d653c4dc408495c0f837e49aecbf12d5b9a09e9616214f00`
 
 Gotowe do użycia, niczego nie trzeba kompilować.
 
@@ -104,6 +104,7 @@ Program niczego o Tobie nie wysyła. GitHub widzi przy pobieraniu adres IP kompu
 
 ## Historia wersji
 
+- **1.6.2** (12.12.2026) – dopisek „Jedyne oryginalne źródło”. Nowy ekran powitalny: kartka ze zdjęciem wypalona jak wyjęta z ognia, popiół, w tle koncert. Brzmienia bez zmian.
 - **1.6.1** (11.12.2026) – **szlif brzmień.** Wszystkie brzmienia gitarowe wyrównane głośnością (przełączanie presetów nie skacze głośnością), bramka szumów ucisza przerwy w brzmieniach Vox AC30, Marshall JMP i Unitros, żadne brzmienie nie przesterowuje wyjścia. Charakter brzmień bez zmian.
 - **1.6.0** (11.12.2026) – **nowa nazwa: NAPIERDALATOR™ Eltronus.** Nowe napisy na wzmacniaczu i kolumnie, nowa nazwa pliku programu i paczki. Ustawienia i własne presety przenoszą się same. Brzmienia bez zmian.
 - **1.5.3** (11.12.2026) – autoaktualizacja (tylko za zgodą), własny znak „UNITROS ELTRUS” na wzmacniaczu i kolumnie.
