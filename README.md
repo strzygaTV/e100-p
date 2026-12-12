@@ -29,6 +29,12 @@ Gotowe do użycia, niczego nie trzeba kompilować.
 
 ![Modern skin, English version](zrzut_nowoczesna_en.png)
 
+## Jedyne oryginalne źródło
+
+**Oryginalny program pobierzesz tylko stąd, z tej strony na GitHubie** (link powyżej). Plik z innego miejsca albo od innej osoby mógł zostać przez kogoś zmieniony i autor za niego nie odpowiada. Jeśli masz plik skądinąd, porównaj jego sumę SHA-256 z podaną wyżej. Gdy się różni, to nie jest oryginał.
+
+**English:** the only official source of this program is this GitHub page. A file from anywhere else may have been altered; compare its SHA-256 with the one above.
+
 ## Jak zainstalować
 
 Najpierw rozpakuj cały plik ZIP (prawy przycisk myszy, „Wyodrębnij wszystkie”).
