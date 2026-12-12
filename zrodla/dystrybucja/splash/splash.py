@@ -126,28 +126,38 @@ def concert():
     M = Image.new('L', (ws, hs), 0); d2 = ImageDraw.Draw(M); fl_y = hs*0.76
     def amp(x, w, h):                                                                  # sciana piecow
         d2.rectangle([x, fl_y-h, x+w, fl_y], fill=205)
-    for x in (0.47, 0.545, 0.86, 0.935): amp(x*ws, 0.066*ws, hs*0.30)
-    def player(cx, h, lean, gdir, hair=True):
-        u = h/100.0; top = fl_y-h
-        d2.polygon([(cx-9*u, top+30*u), (cx+9*u, top+30*u), (cx+11*u+lean*u, top+62*u), (cx-11*u+lean*u, top+62*u)], fill=255)      # tulow
-        d2.ellipse([cx-7*u-lean*0.3*u, top+12*u, cx+7*u-lean*0.3*u, top+28*u], fill=255)                                           # glowa (bez twarzy)
-        if hair: d2.polygon([(cx-9*u-lean*0.3*u, top+16*u), (cx+9*u-lean*0.3*u, top+16*u), (cx+13*u-lean*u, top+48*u), (cx-13*u-lean*u, top+46*u)], fill=255)   # dlugie wlosy
-        d2.line([(cx-5*u+lean*u, top+60*u), (cx-17*u, fl_y)], fill=255, width=int(8*u)); d2.line([(cx+5*u+lean*u, top+60*u), (cx+17*u, fl_y)], fill=255, width=int(8*u))  # nogi w rozkroku
-        gx0 = cx-gdir*10*u; gy0 = top+58*u; gx1 = cx+gdir*46*u; gy1 = top+30*u
-        d2.line([(gx0, gy0), (gx1, gy1)], fill=255, width=int(3.2*u))                                                                 # gryf
-        d2.polygon([(gx0-gdir*14*u, gy0-9*u), (gx0+gdir*6*u, gy0-12*u), (gx0+gdir*10*u, gy0+6*u), (gx0-gdir*4*u, gy0+16*u), (gx0-gdir*20*u, gy0+8*u)], fill=255)  # korpus gitary (ostry)
-        d2.line([(cx+gdir*8*u, top+34*u), (cx+gdir*30*u, top+41*u)], fill=255, width=int(5*u)); d2.line([(cx-gdir*8*u, top+34*u), (gx0-gdir*2*u, gy0-4*u)], fill=255, width=int(5*u))  # rece
+    for x in (0.455, 0.525, 0.875, 0.945): amp(x*ws, 0.066*ws, hs*0.27)
+    def player(cx, h, lean, gdir):
+        u = h/100.0; top = fl_y-h; hx = cx+lean*1.6*u                                      # hx: glowa wysunieta (headbanging)
+        sh = top+26*u; hip = top+58*u
+        d2.polygon([(cx-13*u, sh), (cx+13*u, sh), (cx+7*u, hip), (cx-7*u, hip)], fill=255)                                             # szerokie barki, waski pas
+        d2.polygon([(cx-7*u, hip-2*u), (cx+7*u, hip-2*u), (cx+6*u, hip+6*u), (cx-6*u, hip+6*u)], fill=255)                             # biodra
+        for sgn in (-1, 1):                                                                                                         # nogi szeroko, ciezkie buty
+            kx = cx+sgn*11*u; ky = hip+21*u; fx = cx+sgn*15*u
+            d2.line([(cx+sgn*5*u, hip+2*u), (kx, ky)], fill=255, width=int(8*u)); d2.line([(kx, ky), (fx, fl_y-2*u)], fill=255, width=int(6.5*u))
+            d2.polygon([(fx-5*u, fl_y-6*u), (fx+sgn*11*u, fl_y-4*u), (fx+sgn*11*u, fl_y), (fx-5*u, fl_y)], fill=255)
+        d2.ellipse([hx-6.5*u, top+6*u, hx+6.5*u, top+22*u], fill=255)                                                                   # glowa
+        d2.polygon([(hx-7*u, top+9*u), (hx+7*u, top+9*u), (hx+9*u+lean*0.5*u, top+30*u), (hx+4*u+lean*1.0*u, top+43*u), (hx-1*u+lean*0.6*u, top+34*u), (hx-6*u+lean*1.0*u, top+41*u), (hx-9*u+lean*0.5*u, top+29*u)], fill=255)  # wlosy lecace w dol
+        d2.line([(cx, sh+1*u), (hx, top+20*u)], fill=255, width=int(7*u))                                                              # szyja
+        # gitara V nisko na pasku, gryf skosnie w gore
+        bx = cx-gdir*3*u; by = hip-3*u; nx = cx+gdir*40*u; ny = top+26*u
+        d2.line([(bx, by), (nx, ny)], fill=255, width=int(3.4*u))
+        d2.polygon([(nx-2*u, ny-2*u), (nx+gdir*9*u, ny-7*u), (nx+gdir*7*u, ny+2*u)], fill=255)                                          # glowka
+        d2.polygon([(bx+gdir*8*u, by-9*u), (bx-gdir*24*u, by-10*u), (bx-gdir*9*u, by+2*u), (bx-gdir*18*u, by+19*u), (bx+gdir*10*u, by+3*u)], fill=255)  # korpus V
+        d2.line([(cx+gdir*11*u, sh+3*u), (cx+gdir*20*u, sh+16*u)], fill=255, width=int(5*u)); d2.line([(cx+gdir*20*u, sh+16*u), (cx+gdir*26*u, top+37*u)], fill=255, width=int(4.5*u))  # reka na gryfie
+        d2.line([(cx-gdir*11*u, sh+3*u), (cx-gdir*15*u, sh+18*u)], fill=255, width=int(5*u)); d2.line([(cx-gdir*15*u, sh+18*u), (bx-gdir*2*u, by-2*u)], fill=255, width=int(4.5*u))    # reka kostkujaca
     # perkusja z tylu, na podescie
-    dx = 0.705*ws; dy = fl_y-hs*0.09
+    dx = 0.70*ws; dy = fl_y-hs*0.10
     d2.rectangle([dx-0.075*ws, dy, dx+0.075*ws, fl_y], fill=215)
-    for ox in (-0.03, 0.03): d2.ellipse([dx+ox*ws-0.026*ws, dy-0.075*hs, dx+ox*ws+0.026*ws, dy+0.01*hs], fill=235)                     # dwie centrale
-    for ox, oy, rw in ((-0.062, -0.17, 0.028), (0.064, -0.18, 0.03), (-0.02, -0.21, 0.022), (0.03, -0.205, 0.02)):
-        d2.ellipse([dx+ox*ws-rw*ws, dy+oy*hs-3*S, dx+ox*ws+rw*ws, dy+oy*hs+3*S], fill=235); d2.line([(dx+ox*ws, dy+oy*hs), (dx+ox*ws*0.8, dy)], fill=225, width=2*S)  # talerze
-    d2.ellipse([dx-0.014*ws, dy-0.20*hs, dx+0.014*ws, dy-0.145*hs], fill=235); d2.polygon([(dx-0.022*ws, dy-0.16*hs), (dx+0.022*ws, dy-0.16*hs), (dx+0.03*ws, dy-0.05*hs), (dx-0.03*ws, dy-0.05*hs)], fill=235)
-    d2.line([(dx+0.015*ws, dy-0.14*hs), (dx+0.06*ws, dy-0.24*hs)], fill=235, width=2*S)                                              # reka z palka w gorze
-    player(0.60*ws, hs*0.40, -5, 1); player(0.80*ws, hs*0.41, 4, -1); player(0.925*ws, hs*0.37, -3, -1)
-    # wokalista/basista na srodku z przodu, statyw mikrofonu
-    player(0.695*ws, hs*0.44, 2, 1); d2.line([(0.66*ws, fl_y), (0.668*ws, fl_y-hs*0.33)], fill=255, width=2*S)
+    d2.ellipse([dx-0.034*ws, dy-0.10*hs, dx+0.034*ws, dy+0.015*hs], fill=235)                                                        # jedna duza centrala
+    for ox in (-0.058, 0.058): d2.rectangle([dx+ox*ws-0.016*ws, dy-0.075*hs, dx+ox*ws+0.016*ws, dy], fill=235)                        # kotly po bokach
+    for ox in (-0.022, 0.022): d2.rectangle([dx+ox*ws-0.014*ws, dy-0.135*hs, dx+ox*ws+0.014*ws, dy-0.10*hs], fill=235)                # tomy
+    for ox, oy, rw in ((-0.075, -0.20, 0.028), (0.078, -0.21, 0.03), (-0.045, -0.245, 0.02), (0.05, -0.24, 0.02)):
+        d2.ellipse([dx+ox*ws-rw*ws, dy+oy*hs-3*S, dx+ox*ws+rw*ws, dy+oy*hs+3*S], fill=235); d2.line([(dx+ox*ws, dy+oy*hs), (dx+ox*ws, dy)], fill=225, width=2*S)  # talerze na statywach
+    d2.ellipse([dx-0.012*ws, dy-0.235*hs, dx+0.012*ws, dy-0.185*hs], fill=235)                                                        # perkusista: glowa, barki, rece z palkami
+    d2.polygon([(dx-0.03*ws, dy-0.18*hs), (dx+0.03*ws, dy-0.18*hs), (dx+0.02*ws, dy-0.12*hs), (dx-0.02*ws, dy-0.12*hs)], fill=235)
+    d2.line([(dx-0.028*ws, dy-0.175*hs), (dx-0.05*ws, dy-0.22*hs), (dx-0.066*ws, dy-0.27*hs)], fill=235, width=3*S); d2.line([(dx+0.028*ws, dy-0.175*hs), (dx+0.052*ws, dy-0.16*hs), (dx+0.07*ws, dy-0.20*hs)], fill=235, width=3*S)
+    player(0.575*ws, hs*0.40, -4, 1); player(0.825*ws, hs*0.41, 4, -1); player(0.95*ws, hs*0.36, -3, -1)
     d2.rectangle([0.44*ws, fl_y, ws, fl_y+5*S], fill=255)                                                                             # krawedz sceny
     # publika: glowy, rece w gorze, rogi
     for k in range(64):
