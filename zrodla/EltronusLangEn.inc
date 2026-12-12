@@ -161,7 +161,8 @@
 // --- stroik
 { "Wycisz dźwięk na czas strojenia", "Mute the sound while tuning" }, { "zagraj jedną strunę", "play one string" }, { "STROI", "IN TUNE" },
 { "za nisko – dokręć (", "too low – tighten (" }, { " centów)", " cents)" }, { "za wysoko – popuść (+", "too high – loosen (+" }, { "struna ", "string " },
-{ "Graj jedną strunę naraz. Stroik słucha czystej gitary sprzed wzmacniacza. A = 440 Hz, H = angielskie B.", "Play one string at a time. The tuner listens to the clean guitar before the amp. A = 440 Hz." },
+{ "Graj jedną strunę naraz. Stroik słucha czystej gitary sprzed wzmacniacza. H = angielskie B.", "Play one string at a time. The tuner listens to the clean guitar before the amp." },
+{ "Wzorzec stroju: częstotliwość dźwięku A. Zwykle 440 Hz.", "Reference pitch: the frequency of the note A. Usually 440 Hz." },
 { "NAPIERDALATOR™ – Stroik", "NAPIERDALATOR™ – Tuner" },
 { "Chromatyczny (dowolna nuta)", "Chromatic (any note)" }, { "E standard  (E A D G H E)", "E standard  (E A D G B E)" }, { "Eb – pół tonu niżej", "Eb – half step down" },
 { "D standard – cały ton niżej", "D standard – whole step down" }, { "C# standard", "C# standard" }, { "C standard", "C standard" }, { "H standard (B) – death metal", "B standard – death metal" },

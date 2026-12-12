@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltronus
 guitar and bass amp for death metal: VST3 plugin + standalone program (Windows 10/11, 64-bit)
-VERSION 1.6.2 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
+VERSION 1.6.3 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
 
 WHO IS WHO
   Idea, concept, tones, names, testing:  Ron Cyanide / FEKALIA DIABŁA (Poland)
@@ -16,6 +16,9 @@ LANGUAGE AND SKIN
   On a non-Polish Windows the plugin starts in English. To change it, click "Language / skin" in the top right corner:
   Polski / English, and the skin: "Eltronus" (looks like the real amp) or "modern" (flat, dark).
   The skin changes at once. The language changes after you reopen the plugin window (standalone: after a restart).
+
+NEW IN 1.6.3: TUNER: choice of reference pitch (A = 440 Hz, 432 Hz and others: 415, 430, 435, 438, 442, 444, 446).
+The choice is remembered. All tunings re-checked note by note.
 
 NEW IN 1.6.2: note "The only official source" added (see RIGHTS AND LICENCE).
 New splash screen: the photo sheet is burnt as if pulled out of a fire, ash, a concert in the background. Sounds unchanged.

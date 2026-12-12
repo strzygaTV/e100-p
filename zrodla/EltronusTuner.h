@@ -43,7 +43,14 @@ static float detectPitch (const float* x, int n, double sr, float* clarity = nul
     return (float) (sr / ((float) (t0 - 1 + bi) + (std::abs (den2) > 1.0e-9f ? 0.5f * (a2 - c2) / den2 : 0.0f)));
 }
 static String noteName (int midi) { static const char* n[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "H" }; return String (n[((midi % 12) + 12) % 12]) + String (midi / 12 - 1); }   // po polsku: H = B
-static float midiToHz (float m) { return 440.0f * std::pow (2.0f, (m - 69.0f) / 12.0f); }
+static float midiToHz (float m, float refA = 440.0f) { return refA * std::pow (2.0f, (m - 69.0f) / 12.0f); }
+static float hzToMidi (float hz, float refA = 440.0f) { return 69.0f + 12.0f * std::log2 (hz / refA); }
+// Wzorzec stroju (czestotliwosc dzwieku A): do wyboru, zapamietywany w pliku stroik.txt w folderze ustawien.
+static const int kRefs[] = { 415, 430, 432, 435, 438, 440, 442, 444, 446 };
+static const int kNumRefs = (int) (sizeof (kRefs) / sizeof (kRefs[0]));
+static bool refAllowed (int v) { for (int x : kRefs) if (x == v) return true; return false; }
+static int loadRef() { const int v = eltlang::dataDir().getChildFile ("stroik.txt").loadFileAsString().trim().getIntValue(); return refAllowed (v) ? v : 440; }
+static void saveRef (int v) { if (refAllowed (v)) eltlang::dataDir().getChildFile ("stroik.txt").replaceWithText (String (v)); }
 
 struct Tuning { const char* name; int notes[7]; int count; };                                   // nuty MIDI od najgrubszej struny
 static const Tuning kTunings[] = {
@@ -76,13 +83,16 @@ public:
     {
         for (int i = 0; i < kNumTunings; ++i) tuningBox.addItem (eltlang::tr (kTunings[i].name), i + 1);
         tuningBox.setSelectedId (lastTuning() + 1, dontSendNotification); tuningBox.onChange = [this] { lastTuning() = tuningBox.getSelectedId() - 1; repaint(); }; addAndMakeVisible (tuningBox);
+        for (int i = 0; i < kNumRefs; ++i) refBox.addItem ("A = " + String (kRefs[i]) + " Hz", kRefs[i]);
+        refBox.setSelectedId (refA(), dontSendNotification); refBox.setTooltip (eltlang::tr ("Wzorzec stroju: częstotliwość dźwięku A. Zwykle 440 Hz."));
+        refBox.onChange = [this] { const int v = refBox.getSelectedId(); if (refAllowed (v)) { refA() = v; saveRef (v); } repaint(); }; addAndMakeVisible (refBox);
         muteBtn.setButtonText (eltlang::tr ("Wycisz dźwięk na czas strojenia")); muteBtn.setColour (ToggleButton::textColourId, Colour (0xfff2efe6)); muteBtn.setColour (ToggleButton::tickColourId, Colour (0xffff5a3c));
         muteBtn.setToggleState (mute.load(), dontSendNotification); muteBtn.onClick = [this] { mute = muteBtn.getToggleState(); }; addAndMakeVisible (muteBtn);
-        setSize (520, 330); startTimerHz (20);
+        setSize (620, 330); startTimerHz (20);
     }
     ~TunerPanel() override { mute = false; }
     void visibilityChanged() override { if (! isShowing()) { mute = false; muteBtn.setToggleState (false, dontSendNotification); } }
-    void resized() override { auto t = getLocalBounds().reduced (12, 8); auto row = t.removeFromTop (26); tuningBox.setBounds (row.removeFromLeft (270)); row.removeFromLeft (10); muteBtn.setBounds (row); }
+    void resized() override { auto t = getLocalBounds().reduced (12, 8); auto row = t.removeFromTop (26); tuningBox.setBounds (row.removeFromLeft (262)); row.removeFromLeft (8); refBox.setBounds (row.removeFromLeft (112)); row.removeFromLeft (10); muteBtn.setBounds (row); }
     void analyse()
     {
         const double sr = tap.sampleRate.load(); const int n = jlimit (4096, 16384, (int) (8192.0 * sr / 48000.0) & ~1); std::vector<float> d ((size_t) n); tap.latest (d.data(), n);
@@ -90,6 +100,8 @@ public:
         if (f > 0.0f) { hz = hz > 0.0f && std::abs (12.0f * std::log2 (f / hz)) < 0.7f ? hz + (f - hz) * 0.45f : f; silent = 0; } else if (++silent > 8) hz = 0.0f;
     }
     float currentHz() const { return hz; }
+    void setReference (int v) { if (refAllowed (v)) { refA() = v; refBox.setSelectedId (v, dontSendNotification); } }
+    int reference() const { return refA(); }
     void paint (Graphics& g) override
     {
         g.fillAll (Colour (0xff121214)); auto r = getLocalBounds().reduced (12, 8).withTrimmedTop (34);
@@ -97,7 +109,7 @@ public:
         int target = -1; float cents = 0.0f; String name = "–";
         if (hz > 0.0f)
         {
-            const float mf = 69.0f + 12.0f * std::log2 (hz / 440.0f);
+            const float mf = hzToMidi (hz, (float) refA());
             if (tu.count == 0) target = (int) std::lround (mf);
             else { float bd = 1.0e9f; for (int i = 0; i < tu.count; ++i) { const float dd = std::abs (mf - (float) tu.notes[i]); if (dd < bd) { bd = dd; target = tu.notes[i]; } } }
             cents = (mf - (float) target) * 100.0f; name = noteName (target);
@@ -127,16 +139,17 @@ public:
                 auto cell = sr2.removeFromLeft (w).reduced (3, 0).toFloat(); const bool cur = tu.notes[i] == target;
                 g.setColour (cur ? col.withAlpha (0.9f) : Colour (0xff26262a)); g.fillRoundedRectangle (cell, 5.0f);
                 g.setColour (cur ? Colour (0xff101012) : Colour (0xffd8d4c8)); g.setFont (Font (FontOptions (15.0f, Font::bold))); g.drawText (noteName (tu.notes[i]), cell.withTrimmedBottom (14.0f), Justification::centred);
-                g.setFont (Font (FontOptions (10.0f))); g.drawText (eltlang::tr ("struna ") + String (tu.count - i) + "  " + String (midiToHz ((float) tu.notes[i]), 1) + " Hz", cell.withTrimmedTop (22.0f), Justification::centred);
+                g.setFont (Font (FontOptions (10.0f))); g.drawText (eltlang::tr ("struna ") + String (tu.count - i) + "  " + String (midiToHz ((float) tu.notes[i], (float) refA()), 1) + " Hz", cell.withTrimmedTop (22.0f), Justification::centred);
             }
         }
         g.setColour (Colour (0xff8a867c)); g.setFont (Font (FontOptions (11.0f)));
-        g.drawText (eltlang::tr ("Graj jedną strunę naraz. Stroik słucha czystej gitary sprzed wzmacniacza. A = 440 Hz, H = angielskie B."), getLocalBounds().removeFromBottom (22).reduced (12, 0), Justification::centredLeft);
+        g.drawText (eltlang::tr ("Graj jedną strunę naraz. Stroik słucha czystej gitary sprzed wzmacniacza. H = angielskie B."), getLocalBounds().removeFromBottom (22).reduced (12, 0), Justification::centredLeft);
     }
 private:
+    static int& refA() { static int v = loadRef(); return v; }
     static int& lastTuning() { static int t = 6; return t; }                                                           // domyslnie H standard (death metal)
     void timerCallback() override { if (! isShowing()) return; analyse(); repaint(); }
-    elt::SpectrumTap& tap; std::atomic<bool>& mute; ComboBox tuningBox; ToggleButton muteBtn; float hz = 0.0f; int silent = 0;
+    elt::SpectrumTap& tap; std::atomic<bool>& mute; ComboBox tuningBox, refBox; ToggleButton muteBtn; float hz = 0.0f; int silent = 0;
 };
 
 class TunerWindow : public DocumentWindow

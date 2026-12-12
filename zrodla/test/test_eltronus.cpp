@@ -328,6 +328,25 @@ int main (int argc, char** argv)
         }
         { std::vector<float> z (8192, 0.0f); Random rz (2); for (auto& v : z) v = 0.0003f * (rz.nextFloat() * 2 - 1); check (elttuner::detectPitch (z.data(), 8192, 48000.0) == 0.0f, "Cisza / sam szum: stroik nic nie pokazuje"); }
         check (elttuner::noteName (35) == "H1" && elttuner::noteName (40) == "E2" && std::abs (elttuner::midiToHz (35) - 61.74f) < 0.01f, "Nazwy nut: najgrubsza struna w stroju H = H1 (61,74 Hz)");
+        {   // wszystkie stroje: kazda struna to wlasciwa nuta (kwarty, tercja G-H, drop = najgrubsza o ton nizej), wzorzec A do wyboru
+            bool good = true; String bad;
+            for (int t = 1; t < elttuner::kNumTunings; ++t)
+            {
+                const auto& tu = elttuner::kTunings[t]; const bool bass = String::fromUTF8 (tu.name).startsWith ("BAS");
+                for (int i = 1; i < tu.count; ++i)
+                {
+                    const int step = tu.notes[i] - tu.notes[i - 1]; const bool third = ! bass && i == tu.count - 2;      // G-H: tercja wielka
+                    const bool ok1 = third ? step == 4 : (step == 5 || (i == 1 && step == 7));                          // drop: kwinta na dwoch najgrubszych
+                    if (! ok1) { good = false; bad = String::fromUTF8 (tu.name); }
+                }
+            }
+            check (good, "Stroje: odstepy miedzy strunami poprawne we wszystkich " + String (elttuner::kNumTunings - 1) + " strojach " + bad);
+            check (elttuner::kTunings[1].notes[0] == 40 && elttuner::kTunings[6].notes[0] == 35 && elttuner::kTunings[7].notes[0] == 33 && elttuner::kTunings[14].notes[0] == 28 && elttuner::kTunings[18].notes[0] == 23,
+                   "Stroje: najgrubsze struny E2 / H1 / A1, bas E1 / H0");
+            check (std::abs (elttuner::midiToHz (69, 432.0f) - 432.0f) < 0.001f && std::abs (elttuner::midiToHz (40, 432.0f) - 80.91f) < 0.01f && std::abs (elttuner::hzToMidi (432.0f, 432.0f) - 69.0f) < 0.0001f
+                   && std::abs ((elttuner::hzToMidi (432.0f, 440.0f) - 69.0f) * 100.0f + 31.77f) < 0.05f, "Wzorzec A = 432 Hz: struna E2 = 80,91 Hz; 432 Hz to -31,8 centa wzgledem 440");
+            check (elttuner::refAllowed (440) && elttuner::refAllowed (432) && ! elttuner::refAllowed (0) && ! elttuner::refAllowed (441), "Wzorzec A: tylko wartosci z listy");
+        }
         EltronusProcessor p; p.prepareToPlay (sr, 512); MidiBuffer mm; auto v = tone (61.74 * std::pow (2.0, -12.0 / 1200.0), sr, true);      // struna H o 12 centow za nisko
         for (int k = 0; k < 3; ++k) for (int o = 0; o + 512 <= 16384; o += 512) { AudioBuffer<float> b (2, 512); for (int i = 0; i < 512; ++i) { b.setSample (0, i, v[(size_t) (o + i)]); b.setSample (1, i, v[(size_t) (o + i)]); } p.processBlock (b, mm); }
         elttuner::TunerPanel pan (p.engine.tapIn, p.engine.tunerMute); eltskin::KnobLAF lf; pan.setLookAndFeel (&lf); pan.setVisible (true); for (int i = 0; i < 6; ++i) pan.analyse();
