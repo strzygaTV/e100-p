@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltronus
 wzmacniacz gitarowy do death metalu z pedalboardem i automatem perkusyjnym: wtyczka VST3 + osobny program (Windows 10/11, 64-bit)
-WERSJA 1.6.1 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
+WERSJA 1.6.2 – wersja stabilna (audyt bezpieczeństwa: plik AUDYT.txt).
 
 KTO JEST KTO
   Pomysł, koncepcja, brzmienia, nazwy, testy:  Ron Cyanide / FEKALIA DIABŁA
@@ -109,6 +109,9 @@ PRAWA I LICENCJA
     1. Autor (Ron Cyanide / FEKALIA DIABŁA) i link do jego strony muszą zostać w kodzie, w opisie i w oknie "O wtyczce / prawa".
     2. Zmieniona wersja musi być wyraźnie oznaczona jako zmieniona: kto i kiedy.
     3. NAPIERDALATOR™ jest znakiem towarowym autora (Ron Cyanide / FEKALIA DIABŁA) i pozostaje jego własnością, sam i w każdej nazwie programu, także „NAPIERDALATOR™ Eltronus”. Nazwa i znak nie są objęte licencją. Zmienioną wersję trzeba wydać pod inną nazwą.
+  JEDYNE ORYGINALNE ŹRÓDŁO: oryginalny program pobierzesz tylko ze strony https://github.com/strzygaTV/eltronus
+  Plik z innego miejsca albo od innej osoby mógł zostać przez kogoś zmieniony i autor za niego nie odpowiada.
+  Jeśli masz plik skądinąd, porównaj jego sumę SHA-256 z podaną na tej stronie. Gdy się różni, to nie jest oryginał.
   Pełny tekst: pliki LICENSE.txt i LICENCJA_WARUNKI_DODATKOWE.txt w tej paczce. Kod źródłowy: https://github.com/strzygaTV/eltronus
   Program jest udostępniany "tak jak jest", bez gwarancji. Używasz go na własną odpowiedzialność.
   Zbudowano na JUCE (licencja AGPL 3). ASIO jest znakiem towarowym i oprogramowaniem Steinberg Media Technologies GmbH.
@@ -126,6 +129,8 @@ UCZCIWIE
   - Zbudowano na bibliotece JUCE 8 (Raw Material Software). VST jest znakiem towarowym Steinberg Media Technologies GmbH.
 
 HISTORIA WERSJI
+  1.6.2 (12.12.2026) – dopisek „Jedyne oryginalne źródło” (patrz PRAWA I LICENCJA).
+          Nowy ekran powitalny: kartka ze zdjęciem wypalona jak wyjęta z ognia, popiół, w tle koncert. Brzmienia bez zmian.
   1.6.1 (11.12.2026) – SZLIF BRZMIEŃ: wszystkie brzmienia gitarowe wyrównane głośnością (przełączanie presetów
           nie skacze głośnością), bramka szumów ucisza przerwy w brzmieniach Vox AC30, Marshall JMP i Unitros,
           żadne brzmienie nie przesterowuje wyjścia. Charakter brzmień bez zmian.

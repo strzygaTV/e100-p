@@ -1,6 +1,6 @@
 NAPIERDALATOR – Eltronus
 guitar and bass amp for death metal: VST3 plugin + standalone program (Windows 10/11, 64-bit)
-VERSION 1.6.1 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
+VERSION 1.6.2 – stable version (security audit: see AUDYT.txt). Free, open source (GNU GPL 3).
 
 WHO IS WHO
   Idea, concept, tones, names, testing:  Ron Cyanide / FEKALIA DIABŁA (Poland)
@@ -16,6 +16,9 @@ LANGUAGE AND SKIN
   On a non-Polish Windows the plugin starts in English. To change it, click "Language / skin" in the top right corner:
   Polski / English, and the skin: "Eltronus" (looks like the real amp) or "modern" (flat, dark).
   The skin changes at once. The language changes after you reopen the plugin window (standalone: after a restart).
+
+NEW IN 1.6.2: note "The only official source" added (see RIGHTS AND LICENCE).
+New splash screen: the photo sheet is burnt as if pulled out of a fire, ash, a concert in the background. Sounds unchanged.
 
 NEW IN 1.6.1: SOUND POLISH: all guitar presets are level-matched (no volume jumps when switching), the noise gate
 now silences the pauses in the Vox AC30, Marshall JMP and Unitros presets, no preset clips the output.
@@ -130,6 +133,9 @@ RIGHTS AND LICENCE
     2. A modified version must be clearly marked as modified: by whom and when.
     3. NAPIERDALATOR™ is a trade mark of the author (Ron Cyanide / FEKALIA DIABŁA) and remains his property, on its own and in every product name, including "NAPIERDALATOR™ Eltronus". The name and the mark are not covered by the licence. A modified version must be released
        under a different name.
+  THE ONLY OFFICIAL SOURCE of this program is https://github.com/strzygaTV/eltronus
+  A file from anywhere else may have been altered and the author is not responsible for it.
+  Compare its SHA-256 checksum with the one on that page; if it differs, it is not the original.
   Full text: LICENSE.txt and LICENCJA_WARUNKI_DODATKOWE.txt in this package. Source: https://github.com/strzygaTV/eltronus
   No warranty. Built with JUCE (AGPL 3). ASIO is a trademark and software of Steinberg Media Technologies GmbH.
   VST is a registered trademark of Steinberg Media Technologies GmbH.

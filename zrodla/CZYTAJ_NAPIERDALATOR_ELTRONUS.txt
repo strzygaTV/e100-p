@@ -1,4 +1,4 @@
-NAPIERDALATOR - Eltronus   (wersja 1.6.1)
+NAPIERDALATOR - Eltronus   (wersja 1.6.2)
 by Ron Cyanide / FEKALIA DIABŁA - bezplatny, otwarty kod: GNU GPL v3 + warunki dodatkowe (LICENSE, LICENCJA_WARUNKI_DODATKOWE.txt)
 
 Samodzielny wzmacniacz gitarowy jako:

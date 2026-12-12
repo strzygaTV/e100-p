@@ -73,9 +73,7 @@ def make_sheet():
     for pos, ax in [(hh*0.51, 0), (ww*0.49, 1)]:
         dl = (yy2-pos) if ax == 0 else (xx2-pos); tone += np.where(dl > 0, 0.07, -0.09)*np.exp(-np.abs(dl)/(3.0*S)); sub = np.where((np.abs(dl) < 1.2*S) & (np.random.rand(hh, ww) > 0.55), sub*0.25, sub)
     col = paper[None, None, :]*np.clip(tone, 0.55, 1.08)[:, :, None]; col = col*(1-sub[:, :, None])+ink[None, None, :]*sub[:, :, None]
-    # podpis jak z maszyny do pisania, na samym papierze
     t = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)); dd = ImageDraw.Draw(t)
-    dd.rectangle([16*S, hh-52*S, 150*S, hh-30*S], fill=tuple(int(v) for v in paper*0.97)); dd.text((22*S, hh-49*S), "RON CYANIDE", font=F('mono', 13*S), fill=tuple(int(v) for v in ink))
     col = np.asarray(t).astype(np.float32)
     # podarte brzegi: grube szarpniecia + drobne wloski, urwany rog, naddarcie z boku
     def edge(n, sc, seed, amp): return blobs((1, n), sc, seed)[0]*amp
@@ -89,19 +87,100 @@ def make_sheet():
     # jasne wlokna papieru na samym rozdarciu
     inner = np.asarray(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.MinFilter(2*S+1))).astype(np.float32)/255.0
     rim = (alpha/255.0)*(1-inner); col = col*(1-rim[:, :, None])+np.array([232, 238, 248], np.float32)[None, None, :]*rim[:, :, None]
+    # kartka wyjeta z ognia: brzegi wypalone dookola (nierowne jezory), zweglony rant, przypalony papier, dziury po iskrach
+    de = np.minimum(np.minimum(xx2, ww-xx2), np.minimum(yy2, hh-yy2))
+    bite = 3*S+blobs((hh, ww), 70, 61)*26*S+blobs((hh, ww), 22, 62)*13*S+blobs((hh, ww), 6, 63)*5*S
+    depth = de-bite                                                                    # >0 = papier ocalal
+    holes = (blobs((hh, ww), 14, 64)*0.6+blobs((hh, ww), 5, 65)*0.4) > (0.84+0.12*np.clip(de/(90.0*S), 0, 1))
+    hole_d = np.asarray(Image.fromarray((holes*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3*S))).astype(np.float32)/255.0
+    depth = np.minimum(depth, (0.32-hole_d)*60*S)
+    m = m & (depth > 0)
+    alpha = np.asarray(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32)
+    col = col*0.80+navy[None, None, :]*0.20*(col.mean(axis=2, keepdims=True)/255.0+0.35)   # lekko wtopiona w granat
+    scorch = np.clip(1.0-depth/(30.0*S), 0, 1)**1.8                                     # przypalenie: ciemnieje ku brzegowi
+    col = col*(1-0.78*scorch[:, :, None])+np.array([30, 30, 44], np.float32)[None, None, :]*0.5*scorch[:, :, None]
+    char = np.clip(1.0-depth/(6.0*S), 0, 1)**1.3                                             # zweglony rant
+    col = col*(1-char[:, :, None])+np.array([5, 5, 9], np.float32)[None, None, :]*char[:, :, None]
+    ashrim = np.clip(1.0-np.abs(depth-2.0*S)/(1.6*S), 0, 1)*(blobs((hh, ww), 3, 66) > 0.55)  # siwy popiol na samej krawedzi
+    col = col*(1-0.7*ashrim[:, :, None])+np.array([150, 160, 182], np.float32)[None, None, :]*0.7*ashrim[:, :, None]
     return Image.fromarray(np.dstack([np.clip(col, 0, 255), alpha]).astype(np.uint8), 'RGBA').rotate(-3.5, resample=Image.BICUBIC, expand=True)
 def lay(bg, sheet, x, y):
-    al = sheet.split()[3]; sh = Image.new('RGBA', bg.size, (0, 0, 0, 0)); blk = Image.new('RGBA', sheet.size, (0, 0, 4, 255)); blk.putalpha(al.point(lambda v: int(v*0.75)))
+    al = sheet.split()[3]; sh = Image.new('RGBA', bg.size, (0, 0, 0, 0)); blk = Image.new('RGBA', sheet.size, (0, 0, 4, 255)); blk.putalpha(al.point(lambda v: int(v*0.45)))
     sh.paste(blk, (x+7*S, y+9*S), blk); sh = sh.filter(ImageFilter.GaussianBlur(5*S)); bg = Image.alpha_composite(bg.convert('RGBA'), sh); bg.paste(sheet, (x, y), sheet); return bg.convert('RGB')
 sheet = make_sheet(); sc = (H*S*0.98)/sheet.size[1]; sheet = sheet.resize((int(sheet.size[0]*sc), int(sheet.size[1]*sc)), Image.LANCZOS)
 canvas = np.zeros((H*S, W*S, 3), np.float32); canvas[:] = ink
 gy, gx = np.mgrid[0:H*S, 0:W*S].astype(np.float32); glow = np.exp(-(((gx-W*S*0.30)/(W*S*0.45))**2+((gy-H*S*0.5)/(H*S*0.7))**2))
 canvas += (navy-ink)[None, None, :]*glow[:, :, None]*0.9
 x0 = int(4*S); x1 = x0+sheet.size[0]-int(6*S)
+# tlo z prawej: koncert z lat 80. (rysowany, same sylwetki bez twarzy): swiatla, dym, kapela z gitarami, perkusja, piece, publika
+def concert():
+    ws, hs = W*S, H*S; rr = random.Random(1987)
+    Lg = Image.new('L', (ws, hs), 0); dl = ImageDraw.Draw(Lg)
+    for cx, sp, br in [(0.50, 0.10, 120), (0.62, -0.06, 170), (0.74, 0.03, 200), (0.86, -0.09, 150), (0.96, 0.05, 110), (0.68, 0.16, 90)]:
+        x_top = cx*ws; x_bot = (cx+sp)*ws; wb = rr.uniform(34, 60)*S
+        dl.polygon([(x_top-3*S, 0), (x_top+3*S, 0), (x_bot+wb, hs*0.80), (x_bot-wb, hs*0.80)], fill=br)
+    Lg = np.asarray(Lg.filter(ImageFilter.GaussianBlur(9*S))).astype(np.float32)/255.0
+    smoke = np.clip(blobs((hs, ws), 60, 81)*0.7+blobs((hs, ws), 18, 82)*0.3, 0, 1)
+    band = np.exp(-((gy-hs*0.60)/(hs*0.22))**2)                                         # jasna mgla za kapela
+    light = np.clip(Lg*(0.55+0.6*smoke)+band*smoke*0.75, 0, 1)
+    M = Image.new('L', (ws, hs), 0); d2 = ImageDraw.Draw(M); fl_y = hs*0.76
+    def amp(x, w, h):                                                                  # sciana piecow
+        d2.rectangle([x, fl_y-h, x+w, fl_y], fill=205)
+    for x in (0.47, 0.545, 0.86, 0.935): amp(x*ws, 0.066*ws, hs*0.30)
+    def player(cx, h, lean, gdir, hair=True):
+        u = h/100.0; top = fl_y-h
+        d2.polygon([(cx-9*u, top+30*u), (cx+9*u, top+30*u), (cx+11*u+lean*u, top+62*u), (cx-11*u+lean*u, top+62*u)], fill=255)      # tulow
+        d2.ellipse([cx-7*u-lean*0.3*u, top+12*u, cx+7*u-lean*0.3*u, top+28*u], fill=255)                                           # glowa (bez twarzy)
+        if hair: d2.polygon([(cx-9*u-lean*0.3*u, top+16*u), (cx+9*u-lean*0.3*u, top+16*u), (cx+13*u-lean*u, top+48*u), (cx-13*u-lean*u, top+46*u)], fill=255)   # dlugie wlosy
+        d2.line([(cx-5*u+lean*u, top+60*u), (cx-17*u, fl_y)], fill=255, width=int(8*u)); d2.line([(cx+5*u+lean*u, top+60*u), (cx+17*u, fl_y)], fill=255, width=int(8*u))  # nogi w rozkroku
+        gx0 = cx-gdir*10*u; gy0 = top+58*u; gx1 = cx+gdir*46*u; gy1 = top+30*u
+        d2.line([(gx0, gy0), (gx1, gy1)], fill=255, width=int(3.2*u))                                                                 # gryf
+        d2.polygon([(gx0-gdir*14*u, gy0-9*u), (gx0+gdir*6*u, gy0-12*u), (gx0+gdir*10*u, gy0+6*u), (gx0-gdir*4*u, gy0+16*u), (gx0-gdir*20*u, gy0+8*u)], fill=255)  # korpus gitary (ostry)
+        d2.line([(cx+gdir*8*u, top+34*u), (cx+gdir*30*u, top+41*u)], fill=255, width=int(5*u)); d2.line([(cx-gdir*8*u, top+34*u), (gx0-gdir*2*u, gy0-4*u)], fill=255, width=int(5*u))  # rece
+    # perkusja z tylu, na podescie
+    dx = 0.705*ws; dy = fl_y-hs*0.09
+    d2.rectangle([dx-0.075*ws, dy, dx+0.075*ws, fl_y], fill=215)
+    for ox in (-0.03, 0.03): d2.ellipse([dx+ox*ws-0.026*ws, dy-0.075*hs, dx+ox*ws+0.026*ws, dy+0.01*hs], fill=235)                     # dwie centrale
+    for ox, oy, rw in ((-0.062, -0.17, 0.028), (0.064, -0.18, 0.03), (-0.02, -0.21, 0.022), (0.03, -0.205, 0.02)):
+        d2.ellipse([dx+ox*ws-rw*ws, dy+oy*hs-3*S, dx+ox*ws+rw*ws, dy+oy*hs+3*S], fill=235); d2.line([(dx+ox*ws, dy+oy*hs), (dx+ox*ws*0.8, dy)], fill=225, width=2*S)  # talerze
+    d2.ellipse([dx-0.014*ws, dy-0.20*hs, dx+0.014*ws, dy-0.145*hs], fill=235); d2.polygon([(dx-0.022*ws, dy-0.16*hs), (dx+0.022*ws, dy-0.16*hs), (dx+0.03*ws, dy-0.05*hs), (dx-0.03*ws, dy-0.05*hs)], fill=235)
+    d2.line([(dx+0.015*ws, dy-0.14*hs), (dx+0.06*ws, dy-0.24*hs)], fill=235, width=2*S)                                              # reka z palka w gorze
+    player(0.60*ws, hs*0.40, -5, 1); player(0.80*ws, hs*0.41, 4, -1); player(0.925*ws, hs*0.37, -3, -1)
+    # wokalista/basista na srodku z przodu, statyw mikrofonu
+    player(0.695*ws, hs*0.44, 2, 1); d2.line([(0.66*ws, fl_y), (0.668*ws, fl_y-hs*0.33)], fill=255, width=2*S)
+    d2.rectangle([0.44*ws, fl_y, ws, fl_y+5*S], fill=255)                                                                             # krawedz sceny
+    # publika: glowy, rece w gorze, rogi
+    for k in range(64):
+        px = rr.uniform(0.43, 1.02)*ws; py = hs*rr.uniform(0.90, 1.03); r0 = rr.uniform(9, 15)*S
+        d2.ellipse([px-r0, py-r0, px+r0, py+r0*1.3], fill=255); d2.polygon([(px-r0*1.25, py-r0*0.4), (px+r0*1.25, py-r0*0.4), (px+r0*1.9, hs), (px-r0*1.9, hs)], fill=255)
+        if rr.random() < 0.55:
+            ax = px+rr.uniform(-10, 10)*S; ay = py-rr.uniform(34, 70)*S; hx = ax+rr.uniform(-9, 9)*S
+            d2.line([(px+rr.choice((-1, 1))*r0, py), (hx, ay)], fill=255, width=int(5*S)); d2.ellipse([hx-5*S, ay-6*S, hx+5*S, ay+5*S], fill=255)
+            if rr.random() < 0.6: d2.line([(hx-3*S, ay-3*S), (hx-5*S, ay-15*S)], fill=255, width=int(2.4*S)); d2.line([(hx+3*S, ay-3*S), (hx+5*S, ay-15*S)], fill=255, width=int(2.4*S))
+    M = np.asarray(M.filter(ImageFilter.GaussianBlur(1.1*S))).astype(np.float32)/255.0
+    # ziarno jak z odbitki: gruby raster
+    cell2 = 5.0*S; uu = (gx*0.8+gy*0.6)/cell2; vv = (-gx*0.6+gy*0.8)/cell2; dd2 = np.sqrt((uu-np.floor(uu)-0.5)**2+(vv-np.floor(vv)-0.5)**2)
+    val = np.clip(light*(1-M*0.93)+0.05*(1-M), 0, 1); ht = np.clip((np.sqrt(val)*0.74-dd2)*cell2*0.7+0.5, 0, 1)
+    img = val*0.55+ht*val*0.6
+    # widac tylko z prawej, przechodzi miekko w kartke i w ciemne brzegi
+    win = np.clip((gx-(x1-40*S))/(150.0*S), 0, 1)**1.3*np.clip((ws-gx)/(60.0*S)+0.55, 0, 1)*np.clip(gy/(50.0*S)+0.5, 0, 1)
+    return img*win
+cc = concert(); canvas += np.array([44, 92, 200], np.float32)[None, None, :]*cc[:, :, None]*0.62
 canvas = np.asarray(lay(Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8)), sheet, x0, int(H*S*0.01))).astype(np.float32)
 # osobny obrazek samej kartki (okna "O wtyczce", zgloszenie bledu): na jednolitym tle okna
 if len(sys.argv) > 4:
     pb = Image.new('RGB', (sheet.size[0]+24*S, sheet.size[1]+24*S), (4, 6, 14)); pb = lay(pb, sheet, 8*S, 6*S); pb.resize((pb.size[0]//S, pb.size[1]//S), Image.LANCZOS).save(sys.argv[4], quality=90)
+# rozsypany popiol: platki i pyl, najgesciej przy kartce i u dolu
+ys, xs = H*S, W*S; near = np.exp(-np.clip(gx-x1+34*S, 0, None)/(38.0*S))*(0.30+0.70*(gy/ys)**1.5)+0.6*np.exp(-(ys-gy)/(20.0*S))*np.exp(-np.clip(gx-x1, 0, None)/(70.0*S))
+dust = (np.random.rand(ys, xs) < 0.020*near); canvas[dust] = canvas[dust]*0.4+np.array([120, 130, 152], np.float32)*0.6
+fl = Image.new('L', (xs, ys), 0); fd = ImageDraw.Draw(fl); rr = random.Random(77)
+for k in range(900):
+    px = rr.uniform(0, xs); py = rr.uniform(0, ys)
+    if rr.random() > float(near[int(py), int(px)])*1.15: continue
+    r1 = rr.uniform(1.0, 4.2)*S; r2 = r1*rr.uniform(0.35, 0.9); fd.ellipse([px-r1, py-r2, px+r1, py+r2], fill=rr.randint(90, 255))
+fl = np.asarray(fl.filter(ImageFilter.GaussianBlur(0.6))).astype(np.float32)/255.0
+tint = np.where(blobs((ys, xs), 4, 71) > 0.5, 1.0, 0.12)[:, :, None]                    # czesc platkow siwa, czesc zweglona
+canvas = canvas*(1-fl[:, :, None]*0.85)+np.array([138, 148, 170], np.float32)[None, None, :]*tint*fl[:, :, None]*0.85
 noise = np.random.rand(H*S, W*S).astype(np.float32); canvas *= (0.90+0.2*noise)[:, :, None]
 speck = np.random.rand(H*S, W*S) > 0.9985; canvas[speck] = paper*0.8
 res = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(res)
